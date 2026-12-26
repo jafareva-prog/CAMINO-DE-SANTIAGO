@@ -1,6 +1,6 @@
 /* Guarda la app para que funcione sin cobertura. Sube el número al publicar cambios. */
-const V = 'camino-v2';
-const F = ['./', 'index.html', 'css/app.css', 'vendor/leaflet.css', 'vendor/leaflet.js', 'data/ruta.js', 'data/plan.js', 'data/comida.js', 'data/equipo.js', 'js/base.js', 'js/ruta.js', 'js/nube.js', 'js/nube-config.js', 'vendor/firebase-app.js', 'vendor/firebase-firestore.js', 'js/vistas.js', 'js/app.js', 'img/icono.svg', 'fonts/alegreya.woff2', 'fonts/as400.woff2', 'fonts/as500.woff2', 'fonts/as700.woff2', 'fonts/as800.woff2'];
+const V = 'camino-v3';
+const F = ['./', 'index.html', 'css/app.css', 'vendor/leaflet.css', 'vendor/leaflet.js', 'data/ruta.js', 'data/plan.js', 'data/comida.js', 'data/equipo.js', 'js/base.js', 'js/ruta.js', 'js/nube.js', 'js/nube-config.js', 'vendor/firebase-app.js', 'vendor/firebase-firestore.js', 'js/vistas.js', 'js/app.js', 'img/icono.svg', 'img/concha.svg', 'img/meseta.jpg', 'img/meseta-m.jpg', 'fonts/marcellus.woff2', 'fonts/sourcesans.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
