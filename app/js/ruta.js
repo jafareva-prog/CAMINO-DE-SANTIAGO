@@ -1,23 +1,27 @@
 'use strict';
 /* ---------- ruta: variantes, etapas, perfil y mapa ---------- */
-const TRAMO = { L: { n: 'Camino de Levante', c: '#2456b8' }, P: { n: 'Vía de la Plata', c: '#1b8f63' }, F: { n: 'Camino Francés', c: '#c27c00' }, S: { n: 'Plata y Sanabrés', c: '#c2452d' } };
-const VAR = { fr: ['L', 'P', 'F'], sa: ['L', 'S'] };
+const LEVN = { n: 'Camino de Levante', c: '#2456b8' };
+const TRAMO = { A: LEVN, B: LEVN, D: LEVN, C: { n: 'Camino del Sureste', c: '#a8327d' }, P: { n: 'Vía de la Plata', c: '#1b8f63' }, F: { n: 'Camino Francés', c: '#c27c00' }, S: { n: 'Plata y Sanabrés', c: '#c2452d' } };
+/* Dos decisiones: por Cadalso (C) o por San Martín (B), y por Astorga (P+F) o por Sanabria (S). */
+const VAR = { frC: ['A', 'C', 'D', 'P', 'F'], fr: ['A', 'B', 'D', 'P', 'F'], saC: ['A', 'C', 'D', 'S'], sa: ['A', 'B', 'D', 'S'] };
 const _rutas = {};
 function ruta(v) {
   if (_rutas[v]) return _rutas[v];
-  const pueblos = [], ele = [], marcas = []; let off = 0;
+  const pueblos = [], ele = [], marcas = []; let off = 0, km = 0;
   for (const k of VAR[v]) {
     const g = RUTA[k];
-    g.towns.forEach(t => pueblos.push({ ...t, id: `${k}${t.km}`, tk: off + t.tk, i: pueblos.length }));
-    g.ele.forEach((e, i) => ele.push([off + i * .2, e])); marcas.push([k, off, off + g.len]); off += g.len;
+    g.towns.forEach(t => pueblos.push({ ...t, id: `${k}${t.km}`, km: +(km + t.km - g.km0).toFixed(1), tk: off + t.tk, i: pueblos.length }));
+    g.ele.forEach((e, i) => ele.push([off + i * .2, e])); marcas.push([k, off, off + g.len]); off += g.len; km += g.km1 - g.km0;
   }
   return _rutas[v] = { v, pueblos, ele, marcas, len: off, km: pueblos.at(-1).km };
 }
-const LEV = ['Escalona', 'San Martín de Valdeiglesias', 'Cebreros', 'San Bartolomé de Pinares', 'Ávila', 'Gotarrendura', 'Arévalo', 'San Vicente del Palacio', 'Nava del Rey', 'Castronuño', 'Toro', 'Villalazán', 'Zamora', 'Montamarta', 'Granja de Moreruela'];
+const HASTA = ['San Bartolomé de Pinares', 'Ávila', 'Hernansancho', 'Arévalo', 'San Vicente del Palacio', 'Nava del Rey', 'Castronuño', 'Toro', 'Villaralbo', 'Zamora', 'Montamarta', 'Granja de Moreruela'];
+const DESDE = ['Benavente', 'Puente de la Vizana', 'La Bañeza', 'Astorga', 'Foncebadón', 'Ponferrada', 'Villafranca del Bierzo', 'Las Herrerías de Valcarce', 'O Biduedo', 'Sarria', 'Portomarín', 'Palas de Rei', 'Arzúa', 'O Pedrouzo', 'Santiago de Compostela'];
 const PLANES = {
-  equi: { n: 'Equilibrada', v: 'fr', txt: 'Mi recomendación. Parte las etapas más largas del Levante y duerme siempre donde hay cama localizada.', p: [...LEV, 'Benavente', 'Alija del Infantado', 'La Bañeza', 'Astorga', 'Foncebadón', 'Ponferrada', 'Villafranca del Bierzo', 'O Cebreiro', 'Triacastela', 'Sarria', 'Portomarín', 'Palas de Rei', 'Ribadiso da Baixo', 'O Pedrouzo', 'Santiago de Compostela'] },
+  equi: { n: 'Mi propuesta', v: 'frC', txt: 'Pasa por Cadalso de los Vidrios y duerme casi siempre en hostal, hotel o casa rural. Solo Montamarta y Granja de Moreruela tienen nada más que albergue. La etapa de Zamora es de 7 km a propósito: llegas pronto y te queda el día entero para el románico.', p: ['Escalona', 'Cadalso de los Vidrios', 'Cebreros', ...HASTA, ...DESDE] },
+  sm: { n: 'Por San Martín', v: 'fr', txt: 'El Camino de Levante clásico, sin pasar por Cadalso. Son 6 km más y el segundo día tiene casi 23 km de monte sin servicios.', p: ['Escalona', 'San Martín de Valdeiglesias', 'Cebreros', ...HASTA, ...DESDE] },
   excel: { n: 'Tu Excel', v: 'fr', txt: 'Tu borrador tal cual. Más rápida, con tres etapas de 34 km o más en los diez primeros días.', p: ['Escalona', 'San Martín de Valdeiglesias', 'Cebreros', 'Ávila', 'Gotarrendura', 'Arévalo', 'Medina del Campo', 'Siete Iglesias de Trabancos', 'Toro', 'Zamora', 'Montamarta', 'Granja de Moreruela', 'Benavente', 'Alija del Infantado', 'La Bañeza', 'Astorga', 'Foncebadón', 'Ponferrada', 'Villafranca del Bierzo', 'O Cebreiro', 'Triacastela', 'Sarria', 'Portomarín', 'Palas de Rei', 'Arzúa', 'O Pedrouzo', 'Santiago de Compostela'] },
-  sana: { n: 'Por Sanabria', v: 'sa', txt: 'En Granja de Moreruela giras a la izquierda: Puebla de Sanabria y Ourense. Mucha menos gente en Año Santo, más monte y menos albergues.', p: [...LEV, 'Tábara', 'Santa Marta de Tera', 'Rionegro del Puente', 'Asturianos', 'Requejo de Sanabria', 'Lubián', 'A Gudiña', 'Campobecerros', 'Laza', 'Vilar de Barrio', 'Xunqueira de Ambía', 'Ourense', 'Cea', 'O Castro (Dozón)', 'Silleda', 'Puente Ulla', 'Santiago de Compostela'] }
+  sana: { n: 'Por Sanabria', v: 'saC', txt: 'Por Cadalso y, en Granja de Moreruela, a la izquierda: Puebla de Sanabria y Ourense. Mucha menos gente en Año Santo, más monte y más noches de albergue.', p: ['Escalona', 'Cadalso de los Vidrios', 'Cebreros', ...HASTA, 'Tábara', 'Santa Marta de Tera', 'Rionegro del Puente', 'Asturianos', 'Requejo de Sanabria', 'Lubián', 'A Gudiña', 'Campobecerros', 'Laza', 'Vilar de Barrio', 'Xunqueira de Ambía', 'Ourense', 'Cea', 'O Castro (Dozón)', 'Silleda', 'Puente Ulla', 'Santiago de Compostela'] }
 };
 const variante = () => E.plan.base === 'mio' ? E.plan.mio.v : PLANES[E.plan.base].v;
 function noches() {
@@ -40,7 +44,7 @@ function etapas() {
   });
   return out;
 }
-const cama = p => p.a.length ? 'a' : (p.x?.length || p.s.includes('Alojamiento')) ? 'h' : 'n';
+const cama = p => { const k = camaDe(p); return k >= 1.5 ? 'a' : k ? 'h' : 'n'; };
 const precio = x => x > 0 ? nf(x, 2) + ' €' : 'donativo o consultar';
 
 function perfil(o = {}) {
@@ -71,18 +75,21 @@ const sinTip = () => { $('#tip').classList.remove('on'); $$('.cruz').forEach(c =
 /* mapa */
 const IGN = (s, l) => `https://www.ign.es/wmts/${s}?layer=${l}&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}`;
 const CAPAS = { mapa: ['Mapa', IGN('ign-base', 'IGNBaseTodo')], topo: ['Topográfico', IGN('mapa-raster', 'MTN')], foto: ['Satélite', IGN('pnoa-ma', 'OI.OrthoimageCoverage')] };
+let vista0 = null; /* encuadre que se conserva al retocar la ruta */
 let mapa = null, capa = null, grupo = null, capaSel = 'mapa';
+/* Si se cambia de página muy deprisa, Leaflet intenta repintar un mapa ya retirado. */
+const _redibuja = L.Canvas.prototype._redraw; L.Canvas.include({ _redraw() { if (this._ctx) _redibuja.call(this); } });
 function montaMapa() {
   if (mapa) { mapa.remove(); mapa = null; }
   const el = $('#mapa'); if (!el) return;
-  mapa = L.map(el, { zoomAnimation: false, preferCanvas: true, scrollWheelZoom: true }); ponCapa(capaSel); grupo = L.layerGroup().addTo(mapa); pintaMapa(true);
+  mapa = L.map(el, { zoomAnimation: false, preferCanvas: true, scrollWheelZoom: true }); if (vista0) mapa.setView(...vista0, { animate: false }); ponCapa(capaSel); grupo = L.layerGroup().addTo(mapa); pintaMapa(!vista0); vista0 = null;
 }
 function ponCapa(c) { capaSel = c; if (capa) capa.remove(); capa = L.tileLayer(CAPAS[c][1], { maxZoom: 18, attribution: '© Instituto Geográfico Nacional · © OpenStreetMap · Vieiragrino · Federación Española del Camino' }).addTo(mapa); $$('[data-act=capa]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c)); }
 function pintaMapa(encaja) {
   if (!mapa) return; grupo.clearLayers(); const v = variante(), r = ruta(v);
-  const otra = v === 'fr' ? 'S' : null;
-  if (otra) L.polyline(RUTA.S.line, { color: TRAMO.S.c, weight: 2, opacity: .55, dashArray: '5 6' }).bindTooltip('Alternativa: Sanabrés', { sticky: true }).addTo(grupo);
-  else ['P', 'F'].forEach(k => L.polyline(RUTA[k].line, { color: TRAMO[k].c, weight: 2, opacity: .55, dashArray: '5 6' }).bindTooltip('Alternativa: por Astorga y el Francés', { sticky: true }).addTo(grupo));
+  const alt = (ks, txt) => ks.forEach(k => L.polyline(RUTA[k].line, { color: TRAMO[k].c, weight: 2, opacity: .6, dashArray: '5 6' }).bindTooltip('Alternativa: ' + txt, { sticky: true }).addTo(grupo));
+  if (v.endsWith('C')) alt(['B'], 'por San Martín de Valdeiglesias'); else alt(['C'], 'por Cadalso de los Vidrios');
+  if (v.startsWith('fr')) alt(['S'], 'por Sanabria y Ourense'); else alt(['P', 'F'], 'por Astorga y el Francés');
   const all = []; VAR[v].forEach(k => { L.polyline(RUTA[k].line, { color: '#fff', weight: 8, opacity: .9 }).addTo(grupo); all.push(L.polyline(RUTA[k].line, { color: TRAMO[k].c, weight: 4 }).bindTooltip(TRAMO[k].n, { sticky: true }).addTo(grupo)); });
   const ns = noches();
   r.pueblos.forEach(p => { const n = ns.indexOf(p), c = cama(p); if (n >= 0) return;

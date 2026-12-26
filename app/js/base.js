@@ -21,11 +21,12 @@ const SEMILLA = {
   cfg: { salida: '2027-09-20', altura: 170, edad: null, meta: 75, modo: 'casa', trote: false },
   walks: [], peso: [],
   ses: {}, hab: {}, menu: {}, veto: [], libre: {}, compra: {}, eq: {}, eqx: [],
-  plan: { base: 'equi', mio: null, desc: {} },
+  plan: { base: 'equi', mio: null, desc: {}, cama: 'hostal', ideal: 24, max: 32, fijos: ['C44.1', 'D286.6'], nota: '' },
+  aus: [], res: {}, vis: {},
   diario: [], gastos: [], pos: null
 };
 let E = (() => {
-  try { const j = JSON.parse(localStorage.getItem(CLAVE)); if (j && j.v) return { ...structuredClone(SEMILLA), ...j, cfg: { ...SEMILLA.cfg, ...j.cfg } }; } catch (e) { console.warn('Datos no legibles', e); }
+  try { const j = JSON.parse(localStorage.getItem(CLAVE)); if (j && j.v) return { ...structuredClone(SEMILLA), ...j, cfg: { ...SEMILLA.cfg, ...j.cfg }, plan: { ...SEMILLA.plan, ...j.plan } }; } catch (e) { console.warn('Datos no legibles', e); }
   return structuredClone(SEMILLA);
 })();
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); nube.sube(); return true; } catch (e) { aviso('No se ha podido guardar: el navegador no tiene espacio.'); return false; } };
@@ -57,25 +58,57 @@ local: { pon: (id, u) => fotos.op('readwrite', s => s.put(u, id)), da: id => fot
 const NSEM = () => Math.min(PLAN.semanas.length, Math.max(1, Math.ceil(dif(PLAN.inicio, E.cfg.salida) / 7)));
 const semDe = f => Math.floor(dif(PLAN.inicio, f) / 7) + 1;
 const faseDe = w => PLAN.fases.find(x => w >= x.de && w <= x.a) || PLAN.fases.at(-1);
+const ausencia = f => E.aus.find(a => f >= a.f && f <= a.g);
+/* La semana según el plan, con los cambios de cada uno y adaptada a los viajes.
+   Lo que un viaje se lleva por delante sale con .aus y no cuenta para el cumplimiento. */
 function sesiones(w) {
   const s = PLAN.semanas[w - 1]; if (!s) return [];
-  const [largo, mar, dt, dv, kg] = s, ini = mas(PLAN.inicio, (w - 1) * 7), des = (PLAN.semanas[w - 2]?.[0] ?? 0) > largo;
-  const mamut = w === 8, ens = w === 34, fin = w >= NSEM(), r = [];
+  const [largo0, mar, dt, dv, kg] = s, ini = mas(PLAN.inicio, (w - 1) * 7), des = (PLAN.semanas[w - 2]?.[0] ?? 0) > largo0;
+  const mamut = w === PLAN.mamutSem, ens = w === PLAN.ensayo, fin = w >= NSEM(), r = [], margen = !PLAN.sinMargen.includes(w) && !fin;
+  /* Si la semana anterior se perdió casi entera, no se vuelve de golpe. */
+  let perd = 0; for (let i = 1; i <= 7; i++) if (ausencia(mas(ini, -i))?.t === 'nada') perd++;
+  const vuelta = perd >= 5 && !mamut && !ens, largo = vuelta ? Math.round(largo0 * .8) : largo0;
   const ser = w <= 2 || des || w >= 31 ? 2 : 3;
   const p = (d, id, o) => { const st = E.ses[`${w}-${id}`] || {}; r.push({ id: `${w}-${id}`, w, f: mas(ini, st.d ?? d), base: d, ...o, st }); };
   p(0, 'A', { t: 'fuerza', x: 'A', n: 'Fuerza A: piernas, pecho y espalda', d: fin || mamut ? 'Muy suave: 2 series, sin llegar a cansarte.' : `${ser} series por ejercicio, unos 40 min. Deja una o dos repeticiones en la recámara.`, ser: fin || mamut ? 2 : ser });
-  p(1, 'M', { t: 'andar', n: `Andar ${mar} km`, km: mar, kg: 0, d: E.cfg.trote && w >= 10 && !des ? 'Calienta 10 min y alterna 1 min trotando y 2 andando, 8 veces. El resto, andando.' : 'Ritmo alegre, puedes hablar pero no cantar.' });
+  p(1, 'M', { t: 'andar', n: `Andar ${mar} km`, km: mar, kg: 0, mg: margen ? mar + 3 : 0, d: E.cfg.trote && w >= 10 && !des ? 'Calienta 10 min y alterna 1 min trotando y 2 andando, 8 veces. El resto, andando.' : 'Ritmo alegre, puedes hablar pero no cantar.' });
   p(2, 'P', { t: 'padel', n: 'Pádel, 1 hora', d: 'Calienta 8 minutos, con pasos laterales suaves. Cuenta como entrenamiento intenso.' });
   if (!mamut && !fin && !ens) p(3, 'B', { t: 'fuerza', x: 'B', n: 'Fuerza B: cadena posterior y bajadas', d: `${ser} series por ejercicio, unos 40 min.`, ser });
   if (ens) p(4, 'E', { t: 'andar', n: 'Ensayo general, día 1: 18 km', km: 18, kg, d: 'Mochila completa. Si el viernes trabajas, muévelo a domingo y lunes.' });
   else p(4, 'V', { t: 'movil', n: 'Descanso y movilidad', d: '15 minutos de pies, gemelos y cadera.' });
-  p(5, 'L', { t: mamut ? 'mamut' : 'andar', n: mamut ? 'Marcha del Mamut: 30 km' : `${ens ? 'Ensayo, día 2' : 'Tirada larga'}: ${largo} km`, km: largo, kg, largo: 1, d: mamut ? 'Madrid. Sal más lento de lo que te pida el cuerpo y come algo cada hora.' : kg ? `Con ${kg} kg en la mochila. Agua y algo de comer cada hora.` : 'Sin mochila. Agua y algo de comer a mitad.' });
+  p(5, 'L', { t: mamut ? 'mamut' : 'andar', n: mamut ? 'Marcha del Mamut: 30 km' : `${ens ? 'Ensayo, día 2' : 'Tirada larga'}: ${largo} km`, km: largo, kg, largo: 1, mg: margen && !vuelta ? largo + 2 : 0, d: mamut ? 'Madrid. Sal más lento de lo que te pida el cuerpo y come algo cada hora.' : (vuelta ? 'Más corta de lo previsto, porque vuelves de unos días parado. ' : '') + (kg ? `Con ${kg} kg en la mochila. Agua y algo de comer cada hora.` : 'Sin mochila. Agua y algo de comer a mitad.') });
   if (dt === 'b') p(6, 'D', { t: 'bici', n: `Bici suave, ${dv} min`, min: dv, d: 'Soltar piernas. Marchas cortas.' });
   else if (dt === 'p') p(6, 'D', { t: 'andar', n: `${ens ? 'Ensayo, día 3' : 'Andar'}: ${dv} km`, km: dv, kg, d: ens ? 'El día que de verdad enseña algo. Apunta qué te sobra en la mochila.' : 'Con las piernas cansadas del sábado. Ritmo tranquilo.' });
   else p(6, 'D', { t: 'movil', n: 'Descanso total', d: 'Paseo corto si te apetece.' });
+  for (const s of r) { const a = ausencia(s.f); if (a && !s.st.ok) adapta(s, a, r, ini); }
+  for (const s of r) if (s.st.c && !s.aus && !s.st.ok) corta(s);
   return r.filter(x => x.f < E.cfg.salida).sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : a.base - b.base);
 }
-const kmPlan = w => sesiones(w).reduce((a, s) => a + (s.km || 0), 0);
+function adapta(s, a, r, ini) {
+  const fuera = () => { s.aus = a.n || 'Viaje'; s.mg = 0; };
+  if (s.t === 'mamut') return;
+  if (a.t === 'suave') {
+    if (s.t === 'andar') { const k = Math.min(s.km, 12); Object.assign(s, { km: k, kg: 0, mg: 0, n: `Paseo de ${k} km`, viaje: a.n, d: 'Temprano y sin mochila. En la playa, por la arena dura y con zapatillas: descalzo se carga mucho el gemelo.' }); }
+    else if (s.t === 'fuerza') Object.assign(s, { t: 'movil', x: null, n: 'Movilidad y plancha', viaje: a.n, d: '10 minutos en la habitación, sin material.' });
+    else if (s.t !== 'movil') fuera();
+    return;
+  }
+  /* Sin entrenar: la tirada larga intenta salvarse en un día libre de la misma semana. */
+  if (s.largo && s.st.d == null) for (const d of [6, 4]) {
+    const f = mas(ini, d); if (ausencia(f) || f >= E.cfg.salida) continue;
+    const o = r.find(x => x.base === d && x.st.d == null); if (o?.st.ok || o?.km && !s.km) continue;
+    if (o) { o.aus = a.n || 'Viaje'; o.mg = 0; }
+    if (d === 4 && s.km > 14) { s.km = 14; s.n = 'Tirada antes del viaje: 14 km'; }
+    s.f = f; s.mg = 0; s.viaje = a.n; s.d = (d === 6 ? 'Pasa al domingo por el viaje. ' : 'Pasa al viernes por el viaje. ') + s.d; return;
+  }
+  fuera();
+}
+function corta(s) {
+  if (s.km) { s.km = Math.max(3, Math.round(s.km / 2)); s.n = `${s.largo ? 'Tirada' : 'Andar'}, versión corta: ${s.km} km`; }
+  else if (s.t === 'fuerza') { s.ser = 2; s.breve = 1; s.n = `Fuerza ${s.x}, versión de 15 minutos`; s.d = 'Los tres primeros ejercicios, 2 series y fuera.'; }
+  s.mg = 0;
+}
+const kmPlan = w => sesiones(w).reduce((a, s) => a + (s.aus ? 0 : s.km || 0), 0);
 const kmReal = w => { const a = mas(PLAN.inicio, (w - 1) * 7), b = mas(a, 6); return E.walks.filter(x => x.t === 'andar' && x.f >= a && x.f <= b).reduce((s, x) => s + x.km, 0); };
 const kmTot = () => E.walks.filter(x => x.t === 'andar').reduce((s, x) => s + x.km, 0);
 const pesoAhora = () => [...E.peso].sort((a, b) => a.f < b.f ? 1 : -1)[0] || { f: hoy(), kg: 85, prov: 1, vacio: 1 };

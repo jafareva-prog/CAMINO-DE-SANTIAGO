@@ -3,8 +3,8 @@
    E (memoria) <-> documento caminos/principal. Cada salida, peso, día… es un campo suelto,
    así dos dispositivos pueden apuntar cosas distintas sin pisarse. La posición GPS no se sube. */
 const nube = (() => {
-  const LISTAS = { walks: 'id', peso: 'f', diario: 'id', gastos: 'id', eqx: 'id' };
-  const MAPAS = ['cfg', 'ses', 'hab', 'menu', 'libre', 'compra', 'eq', 'plan'];
+  const LISTAS = { walks: 'id', peso: 'f', diario: 'id', gastos: 'id', eqx: 'id', aus: 'id' };
+  const MAPAS = ['cfg', 'ses', 'hab', 'menu', 'libre', 'compra', 'eq', 'plan', 'res', 'vis'];
   const SEP = '\u0001', reID = /^[\w-]{1,60}$/, reF = /^\d{4}-\d{2}-\d{2}$/;
   const js = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
   let ref = null, sombra = null, estado = 'local', enviando = '';
@@ -28,16 +28,18 @@ const nube = (() => {
       if (v == null && s !== 'cfg' && s !== 'plan') continue;
       if (LISTAS[s]) {
         if (typeof v !== 'object' || s !== 'eqx' && !fec(v.f) || LISTAS[s] === 'id' && !reID.test(v.id)) continue;
-        if (s === 'walks') e.walks.push({ id: v.id, f: v.f, km: num(v.km, 0, 200), min: num(v.min, 0, 6000), des: num(v.des, 0, 9000), kg: num(v.kg, 0, 40), t: ['correr', 'bici'].includes(v.t) ? v.t : 'andar' });
+        if (s === 'walks') e.walks.push({ id: v.id, f: v.f, km: num(v.km, 0, 200), min: num(v.min, 0, 6000), des: num(v.des, 0, 9000), kg: num(v.kg, 0, 40), t: ['correr', 'bici'].includes(v.t) ? v.t : 'andar', ...(num(v.rit, 0, 3600) ? { rit: num(v.rit, 0, 3600) } : {}) });
+        if (s === 'aus' && fec(v.g) && v.g >= v.f && dif(v.f, v.g) < 120) e.aus.push({ id: v.id, f: v.f, g: v.g, n: txt(v.n, 60), t: v.t === 'suave' ? 'suave' : 'nada' });
         if (s === 'peso' && num(v.kg, 0, 300) > 30) e.peso.push({ f: v.f, kg: num(v.kg, 30, 300), prov: v.prov ? 1 : 0 });
         if (s === 'diario') e.diario.push({ id: v.id, f: v.f, lugar: txt(v.lugar, 80), km: num(v.km, 0, 200), t: txt(v.t, 120), x: txt(v.x, 20000), fotos: (Array.isArray(v.fotos) ? v.fotos : []).filter(i => reID.test(i)).slice(0, 60) });
         if (s === 'gastos') e.gastos.push({ id: v.id, f: v.f, n: txt(v.n, 60), e: num(v.e, 0, 99999) });
         if (s === 'eqx') e.eqx.push({ id: v.id, n: txt(v.n, 90), g: num(v.g, 0, 9000), e: num(v.e, 0, 3000), m: /^\d{4}-(0[1-9]|1[0-2])$/.test(v.m) ? v.m : '2027-08' });
       } else if (s === 'veto') { if (plato(k)) e.veto.push(k); }
       else if (s === 'cfg') { if (k === 'salida' ? fec(v) : k === 'modo' ? ['casa', 'gym'].includes(v) : k === 'trote' ? typeof v === 'boolean' : k === 'edad' ? v === null || v > 10 && v < 100 : ['altura', 'meta'].includes(k) && v > 40 && v < 250) e.cfg[k] = v; }
-      else if (s === 'plan') { if (k === 'base' && (PLANES[v] || v === 'mio') || k === 'desc' && v && typeof v === 'object' || k === 'mio' && VAR[v?.v] && Array.isArray(v.p)) e.plan[k] = v; }
+      else if (s === 'plan') { if (k === 'base' && (PLANES[v] || v === 'mio') || k === 'desc' && v && typeof v === 'object' || k === 'mio' && VAR[v?.v] && Array.isArray(v.p) || k === 'cama' && ['hostal', 'mixto', 'albergue'].includes(v)) e.plan[k] = v; else if (k === 'ideal') e.plan.ideal = num(v, 18, 32); else if (k === 'max') e.plan.max = num(v, 24, 40); else if (k === 'nota') e.plan.nota = txt(v, 4000); else if (k === 'fijos' && Array.isArray(v)) e.plan.fijos = v.filter(x => typeof x === 'string' && x.length < 12).slice(0, 60); }
       else if (s === 'menu' || s === 'libre') { if (typeof v === 'string') e[s][k] = v; }
-      else if (s === 'eq') e.eq[k] = v ? 1 : 0;
+      else if (s === 'eq' || s === 'vis') e[s][k] = v ? 1 : 0;
+      else if (s === 'res') { if (v && typeof v === 'object') e.res[k] = { n: txt(v.n, 80), e: num(v.e, 0, 500), ok: v.ok ? 1 : 0 }; }
       else if (typeof v === 'object' && !Array.isArray(v)) e[s][k] = v;
     }
     if (e.plan.base === 'mio' && !e.plan.mio) e.plan.base = 'equi';

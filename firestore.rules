@@ -5,7 +5,7 @@ service cloud.firestore {
   match /databases/{db}/documents {
     match /caminos/principal {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['v', 'cfg', 'ses', 'hab', 'menu', 'veto', 'libre', 'compra', 'eq', 'eqx', 'plan', 'walks', 'peso', 'diario', 'gastos']);
+      allow create, update: if request.resource.data.keys().hasOnly(['v', 'cfg', 'ses', 'hab', 'menu', 'veto', 'libre', 'compra', 'eq', 'eqx', 'plan', 'walks', 'peso', 'diario', 'gastos', 'aus', 'res', 'vis']);
       match /fotos/{id} {
         allow read, delete: if true;
         allow create, update: if request.resource.data.keys().hasOnly(['u']) && request.resource.data.u is string && request.resource.data.u.size() < 950000 && request.resource.data.u.matches('^data:image/jpeg;base64,.*');
