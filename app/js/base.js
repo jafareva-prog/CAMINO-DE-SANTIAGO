@@ -19,7 +19,7 @@ let YO = false; try { YO = localStorage.getItem('camino27-yo') === '1'; } catch 
 
 const SEMILLA = {
   v: 1,
-  cfg: { salida: '2027-09-20', altura: 170, edad: null, meta: 75, modo: 'casa', trote: false },
+  cfg: { salida: '2027-09-20', altura: 170, edad: null, meta: 75, modo: 'casa', trote: false, d5: false },
   walks: [], peso: [],
   ses: {}, hab: {}, menu: {}, veto: [], libre: {}, compra: {}, eq: {}, eqx: [],
   plan: { base: 'equi', mio: null, desc: {}, cama: 'hostal', ideal: 27, max: 37, fijos: ['D286.6'], nota: '' },

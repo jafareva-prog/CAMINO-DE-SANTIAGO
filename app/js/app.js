@@ -90,6 +90,7 @@ document.addEventListener('change', async e => {
   if (k === 'eq') { E.eq[i.dataset.k] = i.checked ? 1 : 0; salva(); }
   if (k === 'plan') { E.plan[i.dataset.k] = +i.value; if (E.plan.max < E.plan.ideal + 2) E.plan.max = E.plan.ideal + 2; salva(); }
   if (k === 'nota') { E.plan.nota = i.value; guarda(); aviso('Nota guardada'); }
+  if (k === 'd5') { E.cfg.d5 = i.checked; salva(i.checked ? 'Rutina ajustada a los discos nuevos.' : ''); }
   if (k === 'trote') { E.cfg.trote = i.checked; salva(); }
   if (k === 'importa' && i.files[0]) {
     try {

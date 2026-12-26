@@ -87,7 +87,7 @@ label.c{display:grid;gap:4px;font-weight:600}
 .fases button[aria-pressed=true]{background:var(--azul);color:#fff}
 .ej{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;padding:14px 0;border-top:1px solid var(--linea)}.ej:first-of-type{border-top:0}
 .ej .s{font:400 1.24rem var(--txt);color:var(--azul-2);min-width:92px}.ej .s small{display:block;font:500 1rem var(--txt);color:var(--tinta-2)}
-.ej p{margin:3px 0 0}
+.ej p{margin:3px 0 0}.ej .carga b{color:var(--azul-2)}
 /* gráficos */
 svg.gr{display:block;width:100%;height:auto;overflow:visible;font-family:var(--txt)}
 .gr text{fill:var(--tinta-2);font-size:13px}.gr .eje{stroke:var(--linea);stroke-width:1}
