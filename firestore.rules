@@ -1,0 +1,15 @@
+rules_version = '2';
+// FASE ABIERTA: cualquiera que conozca la dirección puede leer y escribir el Camino.
+// Lo único que se limita es el sitio y el tipo de dato. Pendiente: inicio de sesión.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /caminos/principal {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['v', 'cfg', 'ses', 'hab', 'menu', 'veto', 'libre', 'compra', 'eq', 'eqx', 'plan', 'walks', 'peso', 'diario', 'gastos']);
+      match /fotos/{id} {
+        allow read, delete: if true;
+        allow create, update: if request.resource.data.keys().hasOnly(['u']) && request.resource.data.u is string && request.resource.data.u.size() < 950000 && request.resource.data.u.matches('^data:image/jpeg;base64,.*');
+      }
+    }
+  }
+}

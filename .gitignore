@@ -1,0 +1,11 @@
+# Material personal: no se publica
+*.xlsx
+*.kml
+Teo/
+MyMaps/
+mi-camino*.json
+# Sistema y herramientas
+.firebase/
+node_modules/
+*.log
+~$*

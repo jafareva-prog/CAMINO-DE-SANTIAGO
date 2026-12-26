@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>De Torrijos a Santiago</title>
+<meta name="description" content="Preparación, ruta y diario de un Camino de Santiago que sale de casa.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b3f8f">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="salto" href="#vista">Ir al contenido</a>
+<header class="barra">
+  <a class="marca" href="#hoy"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="5" fill="#fff"/><path d="M8 17h13v-7l12 10-12 10v-7H8z" fill="#e8a317"/></svg><span>Torrijos<i>–</i>Santiago</span></a>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <span id="nube" data-e="local" role="img" aria-label="Conectando con la nube"></span>
+  <button class="ajustes" data-act="ajustes" aria-label="Ajustes y copia de seguridad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button>
+</header>
+<main id="vista" tabindex="-1"></main>
+<dialog id="dlg"></dialog>
+<div id="tip" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/leaflet.js"></script>
+<script src="data/ruta.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/comida.js"></script>
+<script src="data/equipo.js"></script>
+<script src="js/base.js"></script>
+<script src="js/ruta.js"></script>
+<script src="vendor/firebase-app.js"></script>
+<script src="vendor/firebase-firestore.js"></script>
+<script src="js/nube-config.js"></script>
+<script src="js/nube.js"></script>
+<script src="js/vistas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+/* Plan de entrenamiento. Editable a mano: cada semana es
+   [km largo sábado, km martes, domingo ('b'=bici min, 'p'=paseo km, 'd'=descanso), valor, kg mochila, nota] */
+window.PLAN = {
+  inicio: '2026-12-28',
+  mamut: '2027-02-20',
+  fases: [
+    { id: 1, n: 'Camino del Mamut', de: 1, a: 8, txt: 'Subir de 16 a 24 km sin prisa y llegar fresco a los 30 km del 20 de febrero.' },
+    { id: 2, n: 'Recuperar y hacer base', de: 9, a: 16, txt: 'Una semana muy suave tras el Mamut y vuelta a construir, ya con algo de peso en la espalda.' },
+    { id: 3, n: 'Cuestas y mochila', de: 17, a: 24, txt: 'Desnivel, mochila de 4 a 6 kg y primeros fines de semana andando los dos días.' },
+    { id: 4, n: 'Verano: mantener', de: 25, a: 30, txt: 'En Torrijos aprieta el calor. Salidas al amanecer, menos kilómetros y más bici.' },
+    { id: 5, n: 'Modo Camino', de: 31, a: 35, txt: 'Días seguidos con la mochila real. Incluye el ensayo general de tres días.' },
+    { id: 6, n: 'Afinar y salir', de: 36, a: 38, txt: 'Bajar el volumen para salir con las piernas llenas. Aquí ya no se gana forma, solo se pierde.' }
+  ],
+  semanas: [
+    [14, 6, 'b', 45, 0, 'Arrancamos con lo que ya sabes hacer. El sábado es 2 de enero: digestión de Nochevieja incluida.'],
+    [16, 7, 'b', 60, 0, 'El miércoles es Reyes: si no hay pádel, un paseo de 40 minutos.'],
+    [18, 7, 'b', 60, 0, 'Primer largo que supera tu récord del 24 de diciembre (16,45 km). Prueba comer algo a mitad.'],
+    [13, 6, 'b', 45, 0, 'Semana de descarga: menos es más. El cuerpo mejora cuando descansa.'],
+    [20, 8, 'p', 5, 2, 'Primeros 20 km. Mochila pequeña con agua, comida y chubasquero, como llevarás en el Mamut.'],
+    [24, 8, 'b', 60, 2, 'El largo más importante antes del Mamut. Mismas zapatillas, calcetines y desayuno que el día 20.'],
+    [15, 7, 'p', 6, 2, 'Empieza a bajar la carga. Nada nuevo a partir de ahora.'],
+    [30, 5, 'd', 0, 2, 'SEMANA DEL MAMUT. Fuerza muy suave el lunes, nada el jueves. Duerme.'],
+    [8, 5, 'b', 40, 0, 'Recuperación de verdad. Si algo duele más de cinco días, párate a mirarlo.'],
+    [14, 8, 'b', 60, 2, 'Volvemos. Desde aquí, si te apetece y no hay dolor, el martes puede ser andar y trotar.'],
+    [16, 8, 'b', 75, 3, 'Estrena la mochila grande, medio vacía.'],
+    [18, 8, 'p', 8, 3, 'Primer fin de semana andando sábado y domingo.'],
+    [12, 6, 'b', 60, 3, 'Descarga. Coincide con Semana Santa: ojo a las torrijas, aunque seas de Torrijos.'],
+    [18, 9, 'p', 8, 4, 'Prueba el Camino real: Torrijos – Val de Santo Domingo – Maqueda y vuelta en coche.'],
+    [20, 9, 'b', 90, 4, 'Vuelves a los 20, ahora con 4 kg.'],
+    [22, 9, 'p', 8, 4, 'Fíjate en rozaduras y uñas. Es el momento de corregir calzado, no en agosto.'],
+    [14, 7, 'b', 60, 4, 'Descarga. Buen momento para la revisión médica y una analítica.'],
+    [20, 9, 'p', 10, 5, 'Busca cuestas: necesitas subir, pero sobre todo aprender a bajar.'],
+    [22, 9, 'b', 90, 5, 'Estrena los bastones en las bajadas.'],
+    [24, 10, 'p', 10, 5, 'Etapa de Camino completa con peso.'],
+    [15, 7, 'b', 60, 5, 'Descarga.'],
+    [22, 10, 'p', 12, 6, 'Idea: Torrijos – Escalona, 25 km. Tu primera etapa, y que te recojan allí.'],
+    [25, 10, 'b', 90, 6, 'Empieza a hacer calor: sal antes de las 7:30.'],
+    [26, 10, 'p', 12, 6, 'El fin de semana más largo de la primavera.'],
+    [15, 7, 'b', 60, 5, 'Descarga y cambio a horario de verano.'],
+    [18, 8, 'p', 10, 5, 'Salida a las 6:30. Con más de 32 grados no se entrena fuera.'],
+    [20, 8, 'b', 75, 5, 'Si aprieta el calor, parte el largo en dos: amanecer y anochecer.'],
+    [20, 8, 'p', 12, 6, 'Practica lavar la ropa y usar solo lo que llevarás.'],
+    [14, 6, 'b', 60, 4, 'Descarga.'],
+    [20, 8, 'p', 12, 6, 'Último fin de semana tranquilo antes del bloque fuerte.'],
+    [22, 8, 'p', 15, 7, 'Mochila casi completa los dos días.'],
+    [24, 8, 'p', 18, 7, 'Andar cansado el domingo es exactamente el entrenamiento.'],
+    [15, 7, 'b', 60, 5, 'Descarga antes del ensayo.'],
+    [22, 6, 'p', 18, 7, 'ENSAYO GENERAL: viernes, sábado y domingo seguidos con mochila completa.'],
+    [24, 8, 'p', 15, 7, 'Último bloque de carga. Lo que falle aquí, se cambia ya.'],
+    [16, 7, 'p', 8, 6, 'Bajamos. Últimas compras y botiquín.'],
+    [10, 5, 'd', 0, 4, 'Dormir, hidratarse y cortar las uñas de los pies. Ya está hecho.'],
+    [8, 5, 'd', 0, 4, 'Semana extra por salir el día 20: solo mantener.']
+  ],
+  ejercicios: {
+    goblet: { n: 'Sentadilla con mancuerna al pecho', r: '10-12', d: 90, how: 'Mancuerna vertical pegada al pecho. Baja como si te sentaras en el banco, talones en el suelo, y sube empujando el suelo.', ojo: 'Si molestan las rodillas, toca el banco con el culo y sube desde ahí.', por: 'Cuádriceps: el motor de las subidas.' },
+    bulgara: { n: 'Zancada búlgara con el banco', r: '8 por pierna', d: 90, v: '9p5e2BSvoLs', teo: 1, how: 'Empeine de atrás sobre el banco. Baja en vertical y sube con la pierna de delante.', ojo: 'El primer mes, sin peso y con poco recorrido. Si tira en la ingle, cámbiala por sentadilla normal.', por: 'Fuerza y equilibrio a una pierna, que es como se anda.' },
+    pressb: { n: 'Press de pecho en banco', r: '10-12', d: 90, how: 'Tumbado en el banco. Con una sola mancuerna, trabaja un brazo y luego el otro.', ojo: 'Pies firmes en el suelo. No arquees la espalda.', por: 'Compensa tantas horas con la mochila tirando de los hombros.' },
+    remo: { n: 'Remo a una mano', r: '10-12 por brazo', d: 75, how: 'Rodilla y mano apoyadas en el banco, espalda plana. Lleva la mancuerna a la cadera.', ojo: 'Tira del codo, no de la mano.', por: 'Espalda fuerte es igual a mochila ligera.' },
+    gemelo: { n: 'Gemelos en un escalón', r: '15-20', d: 60, how: 'Media planta en el escalón. Sube en 1 segundo y baja en 3, hasta estirar.', ojo: 'Agárrate a la pared. La bajada lenta es lo que protege el tendón.', por: 'Prevenir tendinitis de Aquiles, la lesión típica del peregrino.' },
+    plancha: { n: 'Plancha', r: '30-45 s', d: 60, v: 'yH21VMyM-AQ', teo: 1, how: 'Antebrazos y puntas de los pies. Cuerpo recto y glúteo apretado.', ojo: 'Si se hunde la zona lumbar, apoya las rodillas.', por: 'Estabiliza la espalda bajo la mochila.' },
+    stepup: { n: 'Subida al escalón', r: '10 por pierna', d: 90, how: 'Sube a un escalón firme empujando solo con la pierna de arriba. Baja despacio.', ojo: 'Usa un escalón o cajón sólido, no el banco si se mueve.', por: 'Es subir a O Cebreiro, pero en casa.' },
+    rumano: { n: 'Peso muerto rumano', r: '10-12', d: 90, v: 'H0_gj6e4sEk', teo: 1, how: 'Rodillas algo flexionadas, cadera hacia atrás y mancuernas pegadas a las piernas. Sube apretando glúteo.', ojo: 'Espalda recta siempre. Es una bisagra, no una sentadilla.', por: 'Femoral, glúteo y lumbar: la cadena que tira de ti todo el día.' },
+    hip: { n: 'Puente de glúteo con banco', r: '12-15', d: 75, how: 'Espalda alta apoyada en el banco y mancuerna sobre la cadera. Sube hasta quedar plano.', ojo: 'Barbilla recogida. Sujeta la mancuerna.', por: 'Glúteo activo, menos dolor de rodilla y de lumbar.' },
+    hombro: { n: 'Press de hombro sentado', r: '10', d: 75, how: 'Sentado en el banco con respaldo. Sube la mancuerna por encima de la cabeza.', ojo: 'Con una mancuerna, un brazo cada vez y abdomen duro.', por: 'Aguantar las tiras de la mochila y los bastones.' },
+    bajada: { n: 'Bajada lenta de escalón', r: '8 por pierna', d: 75, how: 'De pie en un escalón. Baja un talón hasta rozar el suelo en 3-4 segundos y vuelve a subir.', ojo: 'La rodilla apunta al segundo dedo del pie.', por: 'Preparar las bajadas de El Acebo y Triacastela.' },
+    aductor: { n: 'Apretar un cojín entre las rodillas', r: '20 s', d: 45, how: 'Tumbado boca arriba, rodillas dobladas y un cojín o balón entre ellas. Aprieta de forma progresiva hasta un esfuerzo medio, respirando.', ojo: 'Molestia de 0 a 2 sobre 10 como mucho. Si pincha en la ingle o el pubis, para.', por: 'Aductores y pubis fuertes para el pádel y las etapas largas.' },
+    lateral: { n: 'Plancha lateral y bird dog', r: '20 s + 8 por lado', d: 60, how: 'Plancha lateral a cada lado. Después, a cuatro patas, estira brazo y pierna contrarios.', ojo: 'Despacio. Si tiembla, está funcionando.', por: 'Estabilidad de cadera y espalda.' }
+  },
+  casa: { A: ['goblet', 'bulgara', 'pressb', 'remo', 'gemelo', 'plancha'], B: ['stepup', 'rumano', 'hip', 'hombro', 'bajada', 'aductor', 'lateral'] },
+  gym: {
+    A: [['Extensión de cuádriceps', '10-12', 'MpEydcQ1oDw'], ['Hack squat', '10-12', 'xLXOGwIjBaE'], ['Press de banca en multipower', '8-10', 'T1qfzMHYwug'], ['Press inclinado en máquina', '10-12', 'Z1XZm-CvuuY'], ['Elevaciones laterales', '10-12', 'gjUrYfNU1-M'], ['Crunch en polea', '12-15', 'nSk2e2SzUSU']],
+    B: [['Gemelos en máquina', '15-20', 'paSkfNotQis'], ['Curl femoral sentado', '8-10', 'Th_m1_3upXo'], ['Hiperextensión', '15-20', 'q1MZuc_Lp8I'], ['Peso muerto rumano con mancuernas', '10-12', 'H0_gj6e4sEk'], ['Seal row con mancuernas', '8-10', '3MzKh7bVoo0'], ['Jalón al pecho', '8-10', 'bkuKKYbZL3U']]
+  },
+  movilidad: ['Rodar una pelota bajo cada pie, 2 min', 'Gemelo y sóleo contra la pared, 45 s por pierna', 'Flexor de cadera en zancada, 45 s por lado', 'Aductores sentado, plantas de los pies juntas, 45 s sin forzar', 'Femoral con el pie en el banco, 45 s por pierna', 'Recoger una toalla con los dedos del pie, 2 × 15', 'Respirar tumbado con las piernas en alto, 3 min'],
+  material: [
+    ['Otra mancuerna, mejor si las dos son de discos ajustables (2 a 20 kg)', 'Enero', 'Con una puedes empezar, pero en dos meses se te queda corta para sentadilla y peso muerto.', 'Sí'],
+    ['Banda elástica larga y minibandas', 'Enero', 'Remos, dominada asistida y activar el glúteo. Ocupan un cajón y sirven para el Camino.', 'Sí'],
+    ['Esterilla', 'Enero', 'Para plancha y movilidad.', 'Sí'],
+    ['Gimnasio', 'Opcional', 'No hace falta para este objetivo. Si te aburres en casa, cambia el modo a “Gimnasio” y sigues la rutina de Teo.', 'No']
+  ]
+};
