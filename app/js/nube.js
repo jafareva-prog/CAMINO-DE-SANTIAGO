@@ -1,5 +1,6 @@
 'use strict';
 /* ---------- sincronización con Firestore ----------
+   Solo se sincroniza con la sesión del dueño iniciada; quién es lo deciden las reglas de Firestore.
    E (memoria) <-> documento caminos/principal. Cada salida, peso, día… es un campo suelto,
    así dos dispositivos pueden apuntar cosas distintas sin pisarse. La posición GPS no se sube. */
 const nube = (() => {
@@ -7,7 +8,7 @@ const nube = (() => {
   const MAPAS = ['cfg', 'ses', 'hab', 'menu', 'libre', 'compra', 'eq', 'plan', 'res', 'vis'];
   const SEP = '\u0001', reID = /^[\w-]{1,60}$/, reF = /^\d{4}-\d{2}-\d{2}$/;
   const js = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
-  let ref = null, sombra = null, estado = 'local', enviando = '';
+  let ref = null, db = null, auth = null, corta = null, sombra = null, estado = 'local', enviando = '';
   try { sombra = JSON.parse(localStorage.getItem('camino27-nube')); } catch { }
 
   /* E -> { "sección\u0001clave": texto JSON } */
@@ -59,8 +60,11 @@ const nube = (() => {
     } finally { if (enviando === firma) enviando = ''; }
   }
   const sube = () => { if (ref && sombra) envia(cambios(plano(E), sombra)); };
+  /* Primera lectura aceptada por el servidor: es el dueño. Se recupera lo que hubiera en este dispositivo. */
+  function soyYo() { if (YO) return; YO = true; try { localStorage.setItem('camino27-yo', '1'); } catch { } E = carga(); historial.length = 0; UI.sem = UI.et = null; cierra(); pinta(); aviso('Has entrado'); }
   function llega(s) {
-    if (!s.exists && s.metadata.fromCache) return;
+    if (!YO && s.metadata.fromCache || !s.exists && s.metadata.fromCache) return;
+    soyYo();
     const R = deDoc(s.data()), mio = plano(E), loc = sombra ? cambios(mio, sombra) : {}, base = plano(SEMILLA), firme = !s.metadata.hasPendingWrites && !s.metadata.fromCache;
     /* Primer contacto de este dispositivo: solo cuenta como mío lo que difiere de una app vacía. */
     if (!sombra) for (const k in mio) if (mio[k] !== base[k]) loc[k] = mio[k];
@@ -73,16 +77,46 @@ const nube = (() => {
     const pend = {}; for (const k in loc) if ((loc[k] ?? undefined) !== R[k]) pend[k] = loc[k]; if (Object.keys(pend).length) envia(pend);
   }
   /* Si el servidor corta la escucha, se reintenta cada 10 segundos. */
-  const escucha = () => ref.onSnapshot({ includeMetadataChanges: true }, llega, e => { console.warn('Nube:', e.code); pon('error'); setTimeout(escucha, 10000); });
+  function escucha() {
+    corta?.(); if (!auth.currentUser) return;
+    corta = ref.onSnapshot({ includeMetadataChanges: true }, llega, e => {
+      console.warn('Nube:', e.code); corta = null; pon('error');
+      if (e.code === 'permission-denied' && !YO) { const c = auth.currentUser?.email || 'Esta cuenta'; auth.signOut(); return dialogo('Sin acceso', `<p><b>${h(c)}</b> no tiene acceso a la parte privada. La ruta, la guía y la mochila las puedes ver sin entrar.</p><p>Si eres el dueño, prueba con otra cuenta de Google.</p>`); }
+      setTimeout(escucha, 10000);
+    });
+  }
+  async function entrar() {
+    if (!auth) return aviso('No hay conexión con el servicio de acceso. Recarga la página.');
+    const g = new firebase.auth.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' });
+    try { await auth.signInWithPopup(g); aviso('Comprobando tu cuenta…'); } catch (e) {
+      if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) return auth.signInWithRedirect(g);
+      if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) { console.error(e.code); aviso(e.code === 'auth/network-request-failed' ? 'Sin conexión. Inténtalo más tarde.' : 'No se ha podido entrar. Inténtalo otra vez.'); }
+    }
+  }
+  /* Cerrar sesión borra la copia de este dispositivo. */
+  async function salir() {
+    if (!confirm(estado === 'ok' ? '¿Cerrar sesión? Tus datos siguen en la nube y se borran de este dispositivo.' : 'Hay cambios sin subir a la nube y se perderían. ¿Cerrar sesión de todas formas?')) return;
+    corta?.(); corta = null;
+    try { await auth.signOut(); await db.terminate(); await db.clearPersistence(); } catch (e) { console.warn(e.code || e); }
+    for (const k of [CLAVE, 'camino27-nube', 'camino27-yo']) localStorage.removeItem(k);
+    try { (await fotos.db)?.close(); indexedDB.deleteDatabase('camino27'); } catch { }
+    location.hash = ''; location.reload();
+  }
+  function sesion(u) {
+    if (u) return escucha();
+    corta?.(); corta = null;
+    /* La sesión ha caducado: se oculta lo privado, pero lo pendiente de subir se queda guardado. */
+    if (YO) { YO = false; localStorage.removeItem('camino27-yo'); E = carga(); historial.length = 0; UI.et = UI.sem = null; cierra(); pinta(); aviso('Tu sesión ha terminado. Vuelve a entrar.'); }
+  }
   async function arranca() {
     if (!window.firebase || !window.NUBE) return pon('error');
     try {
-      firebase.initializeApp(NUBE); const db = firebase.firestore(); db.settings({ ignoreUndefinedProperties: true, merge: true });
+      firebase.initializeApp(NUBE); db = firebase.firestore(); db.settings({ ignoreUndefinedProperties: true, merge: true });
       await db.enablePersistence({ synchronizeTabs: true }).catch(e => console.warn('Sin copia local de la nube:', e.code));
-      ref = db.doc('caminos/principal'); escucha();
+      ref = db.doc('caminos/principal'); auth = firebase.auth(); auth.useDeviceLanguage(); auth.onAuthStateChanged(sesion);
     } catch (e) { console.error(e); pon('error'); }
   }
   addEventListener('offline', () => pon('espera'));
-  return { arranca, sube, deplano, plano, get estado() { return estado; },
+  return { arranca, sube, entrar, salir, get correo() { return auth?.currentUser?.email || ''; }, deplano, plano, get estado() { return estado; },
     foto: { pon: (id, u) => ref ? ref.collection('fotos').doc(id).set({ u }) : Promise.reject(), da: async id => { if (!ref) return null; const d = await ref.collection('fotos').doc(id).get(); const u = d.data()?.u; return typeof u === 'string' && u.startsWith('data:image/jpeg;base64,') ? u : null; }, quita: id => ref?.collection('fotos').doc(id).delete() } };
 })();

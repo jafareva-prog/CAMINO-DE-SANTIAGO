@@ -14,22 +14,24 @@ const fc = s => fl(s, { day: 'numeric', month: 'short' });
 const lunes = s => { const d = fd(s); return mas(s, -((d.getDay() + 6) % 7)); };
 const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}` : `${m} min`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const CLAVE = 'camino27';
+const CLAVE = 'camino27', CLAVE_PUB = 'camino27-publico'; /* lo del dueño y lo que trastea un visitante no se mezclan */
+let YO = false; try { YO = localStorage.getItem('camino27-yo') === '1'; } catch { }
 
 const SEMILLA = {
   v: 1,
   cfg: { salida: '2027-09-20', altura: 170, edad: null, meta: 75, modo: 'casa', trote: false },
   walks: [], peso: [],
   ses: {}, hab: {}, menu: {}, veto: [], libre: {}, compra: {}, eq: {}, eqx: [],
-  plan: { base: 'equi', mio: null, desc: {}, cama: 'hostal', ideal: 24, max: 32, fijos: ['C44.1', 'D286.6'], nota: '' },
+  plan: { base: 'equi', mio: null, desc: {}, cama: 'hostal', ideal: 27, max: 37, fijos: ['D286.6'], nota: '' },
   aus: [], res: {}, vis: {},
   diario: [], gastos: [], pos: null
 };
-let E = (() => {
-  try { const j = JSON.parse(localStorage.getItem(CLAVE)); if (j && j.v) return { ...structuredClone(SEMILLA), ...j, cfg: { ...SEMILLA.cfg, ...j.cfg }, plan: { ...SEMILLA.plan, ...j.plan } }; } catch (e) { console.warn('Datos no legibles', e); }
+const carga = () => {
+  try { const j = JSON.parse(localStorage.getItem(YO ? CLAVE : CLAVE_PUB)); if (j && j.v) return { ...structuredClone(SEMILLA), ...j, cfg: { ...SEMILLA.cfg, ...j.cfg }, plan: { ...SEMILLA.plan, ...j.plan } }; } catch (e) { console.warn('Datos no legibles', e); }
   return structuredClone(SEMILLA);
-})();
-const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); nube.sube(); return true; } catch (e) { aviso('No se ha podido guardar: el navegador no tiene espacio.'); return false; } };
+};
+let E = carga();
+const guarda = () => { try { localStorage.setItem(YO ? CLAVE : CLAVE_PUB, JSON.stringify(E)); if (YO) nube.sube(); return true; } catch (e) { aviso('No se ha podido guardar: el navegador no tiene espacio.'); return false; } };
 function aviso(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => e.classList.remove('on'), 3200); }
 function dialogo(t, html) {
   const d = $('#dlg'); d.innerHTML = `<div class="d-c"><h2>${t}</h2><button class="cer" data-act="cerrar" aria-label="Cerrar">×</button></div><div class="d-b">${html}</div>`;
@@ -74,7 +76,7 @@ function sesiones(w) {
   p(1, 'M', { t: 'andar', n: `Andar ${mar} km`, km: mar, kg: 0, mg: margen ? mar + 3 : 0, d: E.cfg.trote && w >= 10 && !des ? 'Calienta 10 min y alterna 1 min trotando y 2 andando, 8 veces. El resto, andando.' : 'Ritmo alegre, puedes hablar pero no cantar.' });
   p(2, 'P', { t: 'padel', n: 'Pádel, 1 hora', d: 'Calienta 8 minutos, con pasos laterales suaves. Cuenta como entrenamiento intenso.' });
   if (!mamut && !fin && !ens) p(3, 'B', { t: 'fuerza', x: 'B', n: 'Fuerza B: cadena posterior y bajadas', d: `${ser} series por ejercicio, unos 40 min.`, ser });
-  if (ens) p(4, 'E', { t: 'andar', n: 'Ensayo general, día 1: 18 km', km: 18, kg, d: 'Mochila completa. Si el viernes trabajas, muévelo a domingo y lunes.' });
+  if (ens) p(4, 'E', { t: 'andar', n: 'Ensayo general, día 1: 20 km', km: 20, kg, d: 'Mochila completa. Si el viernes trabajas, muévelo a domingo y lunes.' });
   else p(4, 'V', { t: 'movil', n: 'Descanso y movilidad', d: '15 minutos de pies, gemelos y cadera.' });
   p(5, 'L', { t: mamut ? 'mamut' : 'andar', n: mamut ? 'Marcha del Mamut: 30 km' : `${ens ? 'Ensayo, día 2' : 'Tirada larga'}: ${largo} km`, km: largo, kg, largo: 1, mg: margen && !vuelta ? largo + 2 : 0, d: mamut ? 'Madrid. Sal más lento de lo que te pida el cuerpo y come algo cada hora.' : (vuelta ? 'Más corta de lo previsto, porque vuelves de unos días parado. ' : '') + (kg ? `Con ${kg} kg en la mochila. Agua y algo de comer cada hora.` : 'Sin mochila. Agua y algo de comer a mitad.') });
   if (dt === 'b') p(6, 'D', { t: 'bici', n: `Bici suave, ${dv} min`, min: dv, d: 'Soltar piernas. Marchas cortas.' });

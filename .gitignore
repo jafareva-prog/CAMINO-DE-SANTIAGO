@@ -3,6 +3,7 @@
 *.kml
 Teo/
 MyMaps/
+Material entrenamiento/
 mi-camino*.json
 # Sistema y herramientas
 .firebase/

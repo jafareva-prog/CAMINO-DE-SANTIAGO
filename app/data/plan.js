@@ -48,7 +48,7 @@ window.PLAN = {
     [22, 10, 'p', 14, 6, 'Empieza el bloque fuerte. Mochila casi completa.'],
     [25, 10, 'p', 18, 7, 'Andar cansado el domingo es exactamente el entrenamiento.'],
     [16, 8, 'b', 60, 5, 'Descarga antes del ensayo.'],
-    [22, 6, 'p', 18, 7, 'ENSAYO GENERAL: viernes, sábado y domingo seguidos con mochila completa.'],
+    [25, 6, 'p', 20, 7, 'ENSAYO GENERAL: viernes, sábado y domingo seguidos con mochila completa.'],
     [14, 8, 'b', 60, 0, 'Recuperar del ensayo. Dos semanas suaves que encajan bien con unas vacaciones.'],
     [16, 8, 'b', 60, 0, 'Segunda semana suave. Si estás en la playa, anda por la arena dura y con zapatillas.'],
     [24, 10, 'p', 15, 7, 'Último bloque de carga. Lo que falle aquí, se cambia ya.'],
@@ -56,18 +56,18 @@ window.PLAN = {
     [10, 6, 'd', 0, 4, 'Dormir, hidratarse y cortar las uñas de los pies. Ya está hecho.']
   ],
   ejercicios: {
-    goblet: { n: 'Sentadilla con mancuerna al pecho', r: '10-12', d: 90, how: 'Mancuerna vertical pegada al pecho. Baja como si te sentaras en el banco, talones en el suelo, y sube empujando el suelo.', ojo: 'Si molestan las rodillas, toca el banco con el culo y sube desde ahí.', por: 'Cuádriceps: el motor de las subidas.' },
-    bulgara: { n: 'Zancada búlgara con el banco', r: '8 por pierna', d: 90, v: '9p5e2BSvoLs', teo: 1, how: 'Empeine de atrás sobre el banco. Baja en vertical y sube con la pierna de delante.', ojo: 'El primer mes, sin peso y con poco recorrido. Si tira en la ingle, cámbiala por sentadilla normal.', por: 'Fuerza y equilibrio a una pierna, que es como se anda.' },
-    pressb: { n: 'Press de pecho en banco', r: '10-12', d: 90, how: 'Tumbado en el banco. Con una sola mancuerna, trabaja un brazo y luego el otro.', ojo: 'Pies firmes en el suelo. No arquees la espalda.', por: 'Compensa tantas horas con la mochila tirando de los hombros.' },
-    remo: { n: 'Remo a una mano', r: '10-12 por brazo', d: 75, how: 'Rodilla y mano apoyadas en el banco, espalda plana. Lleva la mancuerna a la cadera.', ojo: 'Tira del codo, no de la mano.', por: 'Espalda fuerte es igual a mochila ligera.' },
+    goblet: { n: 'Sentadilla con mancuerna al pecho', tu: 'Tu barra con los cuatro discos. Si haces 12 fáciles, baja en 4 segundos y aguanta 2 abajo hasta tener los discos de 5 kg.', r: '10-12', d: 90, how: 'Mancuerna vertical pegada al pecho. Baja como si te sentaras en el banco, talones en el suelo, y sube empujando el suelo.', ojo: 'Si molestan las rodillas, toca el banco con el culo y sube desde ahí.', por: 'Cuádriceps: el motor de las subidas.' },
+    bulgara: { n: 'Zancada búlgara con el banco', tu: 'Primero sin peso. Después, la barra en la mano contraria a la pierna de delante.', r: '8 por pierna', d: 90, v: '9p5e2BSvoLs', teo: 1, how: 'Empeine de atrás sobre el banco. Baja en vertical y sube con la pierna de delante.', ojo: 'El primer mes, sin peso y con poco recorrido. Si tira en la ingle, cámbiala por sentadilla normal.', por: 'Fuerza y equilibrio a una pierna, que es como se anda.' },
+    pressb: { n: 'Press de pecho en banco', tu: 'La barra cargada, un brazo cada vez.', r: '10-12', d: 90, how: 'Tumbado en el banco. Con una sola mancuerna, trabaja un brazo y luego el otro.', ojo: 'Pies firmes en el suelo. No arquees la espalda.', por: 'Compensa tantas horas con la mochila tirando de los hombros.' },
+    remo: { n: 'Remo a una mano', tu: 'La barra cargada. Si te sobra, siéntate en el suelo, pasa la banda por los pies y rema con los dos brazos.', r: '10-12 por brazo', d: 75, how: 'Rodilla y mano apoyadas en el banco, espalda plana. Lleva la mancuerna a la cadera.', ojo: 'Tira del codo, no de la mano.', por: 'Espalda fuerte es igual a mochila ligera.' },
     gemelo: { n: 'Gemelos en un escalón', r: '15-20', d: 60, how: 'Media planta en el escalón. Sube en 1 segundo y baja en 3, hasta estirar.', ojo: 'Agárrate a la pared. La bajada lenta es lo que protege el tendón.', por: 'Prevenir tendinitis de Aquiles, la lesión típica del peregrino.' },
     plancha: { n: 'Plancha', r: '30-45 s', d: 60, v: 'yH21VMyM-AQ', teo: 1, how: 'Antebrazos y puntas de los pies. Cuerpo recto y glúteo apretado.', ojo: 'Si se hunde la zona lumbar, apoya las rodillas.', por: 'Estabiliza la espalda bajo la mochila.' },
-    stepup: { n: 'Subida al escalón', r: '10 por pierna', d: 90, how: 'Sube a un escalón firme empujando solo con la pierna de arriba. Baja despacio.', ojo: 'Usa un escalón o cajón sólido, no el banco si se mueve.', por: 'Es subir a O Cebreiro, pero en casa.' },
-    rumano: { n: 'Peso muerto rumano', r: '10-12', d: 90, v: 'H0_gj6e4sEk', teo: 1, how: 'Rodillas algo flexionadas, cadera hacia atrás y mancuernas pegadas a las piernas. Sube apretando glúteo.', ojo: 'Espalda recta siempre. Es una bisagra, no una sentadilla.', por: 'Femoral, glúteo y lumbar: la cadena que tira de ti todo el día.' },
-    hip: { n: 'Puente de glúteo con banco', r: '12-15', d: 75, how: 'Espalda alta apoyada en el banco y mancuerna sobre la cadera. Sube hasta quedar plano.', ojo: 'Barbilla recogida. Sujeta la mancuerna.', por: 'Glúteo activo, menos dolor de rodilla y de lumbar.' },
-    hombro: { n: 'Press de hombro sentado', r: '10', d: 75, how: 'Sentado en el banco con respaldo. Sube la mancuerna por encima de la cabeza.', ojo: 'Con una mancuerna, un brazo cada vez y abdomen duro.', por: 'Aguantar las tiras de la mochila y los bastones.' },
+    stepup: { n: 'Subida al escalón', tu: 'Sin peso al principio, luego la barra en una mano. No uses las tobilleras.', r: '10 por pierna', d: 90, how: 'Sube a un escalón firme empujando solo con la pierna de arriba. Baja despacio.', ojo: 'Usa un escalón o cajón sólido, no el banco si se mueve.', por: 'Es subir a O Cebreiro, pero en casa.' },
+    rumano: { n: 'Peso muerto rumano', tu: 'Con una sola mancuerna, sujétala en vertical con las dos manos.', r: '10-12', d: 90, v: 'H0_gj6e4sEk', teo: 1, how: 'Rodillas algo flexionadas, cadera hacia atrás y mancuernas pegadas a las piernas. Sube apretando glúteo.', ojo: 'Espalda recta siempre. Es una bisagra, no una sentadilla.', por: 'Femoral, glúteo y lumbar: la cadena que tira de ti todo el día.' },
+    hip: { n: 'Puente de glúteo con banco', tu: 'La banda anudada sobre las rodillas y la barra apoyada en la cadera, con una toalla debajo.', r: '12-15', d: 75, how: 'Espalda alta apoyada en el banco y mancuerna sobre la cadera. Sube hasta quedar plano.', ojo: 'Barbilla recogida. Sujeta la mancuerna.', por: 'Glúteo activo, menos dolor de rodilla y de lumbar.' },
+    hombro: { n: 'Press de hombro sentado', tu: 'Empieza con la barra y dos discos.', r: '10', d: 75, how: 'Sentado en el banco con respaldo. Sube la mancuerna por encima de la cabeza.', ojo: 'Con una mancuerna, un brazo cada vez y abdomen duro.', por: 'Aguantar las tiras de la mochila y los bastones.' },
     bajada: { n: 'Bajada lenta de escalón', r: '8 por pierna', d: 75, how: 'De pie en un escalón. Baja un talón hasta rozar el suelo en 3-4 segundos y vuelve a subir.', ojo: 'La rodilla apunta al segundo dedo del pie.', por: 'Preparar las bajadas de El Acebo y Triacastela.' },
-    aductor: { n: 'Apretar un cojín entre las rodillas', r: '20 s', d: 45, how: 'Tumbado boca arriba, rodillas dobladas y un cojín o balón entre ellas. Aprieta de forma progresiva hasta un esfuerzo medio, respirando.', ojo: 'Molestia de 0 a 2 sobre 10 como mucho. Si pincha en la ingle o el pubis, para.', por: 'Aductores y pubis fuertes para el pádel y las etapas largas.' },
+    aductor: { n: 'Apretar un cojín entre las rodillas', tu: 'Vale uno de tus balones de fútbol.', r: '20 s', d: 45, how: 'Tumbado boca arriba, rodillas dobladas y un cojín o balón entre ellas. Aprieta de forma progresiva hasta un esfuerzo medio, respirando.', ojo: 'Molestia de 0 a 2 sobre 10 como mucho. Si pincha en la ingle o el pubis, para.', por: 'Aductores y pubis fuertes para el pádel y las etapas largas.' },
     lateral: { n: 'Plancha lateral y bird dog', r: '20 s + 8 por lado', d: 60, how: 'Plancha lateral a cada lado. Después, a cuatro patas, estira brazo y pierna contrarios.', ojo: 'Despacio. Si tiembla, está funcionando.', por: 'Estabilidad de cadera y espalda.' }
   },
   casa: { A: ['goblet', 'bulgara', 'pressb', 'remo', 'gemelo', 'plancha'], B: ['stepup', 'rumano', 'hip', 'hombro', 'bajada', 'aductor', 'lateral'] },
@@ -77,9 +77,15 @@ window.PLAN = {
   },
   movilidad: ['Rodar una pelota bajo cada pie, 2 min', 'Gemelo y sóleo contra la pared, 45 s por pierna', 'Flexor de cadera en zancada, 45 s por lado', 'Aductores sentado, plantas de los pies juntas, 45 s sin forzar', 'Femoral con el pie en el banco, 45 s por pierna', 'Recoger una toalla con los dedos del pie, 2 × 15', 'Respirar tumbado con las piernas en alto, 3 min'],
   material: [
-    ['Segunda mancuerna, igual que la tuya', 'Enero', 'Unos 30 a 50 €. Con discos ajustables, mejor. Con una sola se queda corta en dos meses.', 'Sí'],
-    ['Banda elástica larga y minibandas', 'Enero', 'Unos 15 €. Remos, glúteo y calentar la cadera.', 'Sí'],
+    ['Cuatro discos de 5 kg', 'Enero', 'Lo único importante. Con lo que tienes, la barra se queda en unos 7 kg: vale para brazos, no para piernas. Mide antes el agujero de tus discos, porque hay de varios diámetros. Unos 40 a 50 €.', 'Sí'],
     ['Esterilla', 'Enero', 'Unos 10 €. Para plancha y movilidad.', 'Sí'],
-    ['Escalón o cajón firme', 'Si no tienes', 'Vale un peldaño de casa. No gastes si ya tienes escalera.', 'No']
+    ['Segunda barra corta', 'Puede esperar', 'Cómoda, pero no hace falta: el plan se hace con una sola mancuerna, un lado cada vez.', 'No'],
+    ['Banco', 'Lo tienes', 'Press, remo, zancada búlgara y puente de glúteo.', 'Ten'],
+    ['Barra corta con discos', 'Lo tienes', 'El disco que se lee es de 1,25 kg. Con los cuatro iguales son 5 kg, más la barra.', 'Ten'],
+    ['Banda elástica en rollo, nivel 4', 'Lo tienes', 'Corta dos trozos: uno de 1,5 m para remar y otro de 60 cm, anudado, para ponerlo sobre las rodillas en el puente de glúteo.', 'Ten'],
+    ['Dos mancuernas de 1 kg', 'Lo tienes', 'Para calentar el hombro antes del pádel.', 'Ten'],
+    ['Tobilleras con peso', 'Lo tienes', 'Solo en casa, para levantar la pierna de lado, tumbado. Nunca para andar: cargan rodilla y tendones.', 'Ten'],
+    ['Comba', 'Lo tienes', 'Déjala para más adelante. Saltar castiga el tendón de Aquiles y ya le das bastante andando.', 'Ten'],
+    ['Escalón o cajón firme', 'Mira en casa', 'Vale un peldaño de escalera.', 'No']
   ]
 };

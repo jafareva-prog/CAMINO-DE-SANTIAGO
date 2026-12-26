@@ -3,11 +3,12 @@
 const MENU = [['hoy', 'Hoy', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['entrenar', 'Entrenar', 'M3 12h3M18 12h3M6 7v10M18 7v10M9 5v14M15 5v14M9 12h6'], ['comer', 'Comer', 'M7 3v7a2 2 0 0 1-4 0V3M5 12v9M17 3c-3 2-3 8 0 10v8M17 3v18'], ['ruta', 'Ruta', 'M6 20c8 0 2-8 8-8 5 0 5-6 0-6H9M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'], ['guia', 'Guía', 'M4 21h16M6 21V10M18 21V10M10 21v-7a2 2 0 0 1 4 0v7M3 10h18L12 3z'], ['mochila', 'Mochila', 'M6 21V10a6 6 0 0 1 12 0v11zM9 5V3h6v2M9 14h6v4H9z'], ['camino', 'Diario', 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6']];
 let actual = '';
 function pinta(mantener) {
-  const k = V[location.hash.slice(1)] ? location.hash.slice(1) : 'hoy', y = scrollY, cambia = k !== actual; actual = k;
-  $('#nav').innerHTML = MENU.map(([i, n, d]) => `<a href="#${i}" ${i === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('');
+  document.body.toggleAttribute('data-yo', YO);
+  const pide = location.hash.slice(1), k = V[pide] && pide !== 'inicio' ? pide : 'hoy', y = scrollY, cambia = k !== actual; actual = k;
+  $('#nav').innerHTML = MENU.filter(m => YO || !PRIV[m[0]]).map(([i, n, d]) => `<a href="#${i}" ${i === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${i === 'hoy' && !YO ? 'Inicio' : n}</a>`).join('');
   vista0 = null; if (mapa) { if (mantener && !cambia && k === 'ruta' && UI.rut !== 'etapas') vista0 = [mapa.getCenter(), mapa.getZoom()]; mapa.stop(); mapa.remove(); mapa = null; }
-  $('#vista').innerHTML = V[k]() + '<footer>Datos de la ruta: Federación Española de Asociaciones de Amigos del Camino (CC BY 4.0), Vieiragrino, Turismo de la Comunidad de Madrid, OpenStreetMap e Instituto Geográfico Nacional. Foto de portada: <a href="https://commons.wikimedia.org/w/index.php?curid=4731007" target="_blank" rel="noopener">MartinD</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>, recortada. El plan de entrenamiento y las comidas son orientativos y no sustituyen a un médico ni a un nutricionista.</footer>';
-  document.title = `${MENU.find(m => m[0] === k)[1]} · De Torrijos a Santiago`;
+  $('#vista').innerHTML = (YO ? V[k]() : PRIV[k] ? cerrada(k) : k === 'hoy' ? V.inicio() : V[k]()) + '<footer>Datos de la ruta: Federación Española de Asociaciones de Amigos del Camino (CC BY 4.0), Vieiragrino, Turismo de la Comunidad de Madrid, OpenStreetMap e Instituto Geográfico Nacional. Foto de portada: <a href="https://commons.wikimedia.org/w/index.php?curid=4731007" target="_blank" rel="noopener">MartinD</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>, recortada. El plan de entrenamiento y las comidas son orientativos y no sustituyen a un médico ni a un nutricionista.</footer>';
+  document.title = `${!YO && k === 'hoy' ? 'Inicio' : MENU.find(m => m[0] === k)[1]} · De Torrijos a Santiago`;
   if (k === 'ruta') montaMapa();
   $$('[data-foto]').forEach(async i => { const u = await fotos.da(i.dataset.foto).catch(() => null); if (u) i.src = u; });
   scrollTo(0, cambia && !mantener ? 0 : y);
@@ -26,13 +27,13 @@ const formDiario = async id => {
 function ajustes() {
   const c = E.cfg;
   dialogo('Ajustes', `<form class="form" data-form="cfg">${campo('Día de salida', 'salida', 'date', c.salida, 'required min="2027-03-01" max="2027-12-31"')}${campo('Edad', 'edad', 'number', c.edad, 'min="16" max="95" inputmode="numeric"')}${campo('Altura (cm)', 'altura', 'number', c.altura, 'min="130" max="220" required inputmode="numeric"')}${campo('Peso meta (kg)', 'meta', 'number', c.meta, 'step="0.5" min="55" max="120" required inputmode="decimal"')}<div class="todo"><button class="btn">Guardar</button></div></form>
-  <hr style="border:0;border-top:1px solid var(--linea);width:100%"><h3>Copia de seguridad</h3><p>Todo se guarda solo, en la nube y en este dispositivo. El punto de color de arriba lo indica: verde, guardado; amarillo, pendiente de conexión; rojo, algo falla. Mientras la web esté abierta a cualquiera, descarga una copia de vez en cuando.</p><p>Tu posición GPS no se sube: se queda en el móvil.</p><div class="fila"><button class="btn s" data-act="exporta">Descargar copia</button><label class="btn s">Recuperar copia<input type="file" accept="application/json,.json" data-ch="importa" hidden></label></div>`);
+  <hr style="border:0;border-top:1px solid var(--linea);width:100%"><h3>Copia de seguridad</h3><p>Todo se guarda solo, en la nube y en este dispositivo. El punto de color de arriba lo indica: verde, guardado; amarillo, pendiente de conexión; rojo, algo falla. Aun así, descarga una copia de vez en cuando.</p><p>Tu posición GPS no se sube: se queda en el móvil.</p><div class="fila"><button class="btn s" data-act="exporta">Descargar copia</button><label class="btn s">Recuperar copia<input type="file" accept="application/json,.json" data-ch="importa" hidden></label></div><hr style="border:0;border-top:1px solid var(--linea);width:100%"><h3>Tu cuenta</h3><p>Has entrado${nube.correo ? ` como <b>${h(nube.correo)}</b>` : ''}. Solo esta cuenta ve el entrenamiento, la comida, el diario y las fechas.</p><div class="fila"><button class="btn s x" data-act="salir">Cerrar sesión en este dispositivo</button></div>`);
 }
 
 const ACC = {
   ...ACC_RUTA, ...ACC_PRO, ...ACC_GUIA,
   etapa: d => { UI.et = UI.et === +d.v ? null : +d.v; pinta(true); },
-  cerrar: cierra, ajustes,
+  cerrar: cierra, ajustes, entrar: () => nube.entrar(), salir: () => nube.salir(),
   sem: d => { UI.sem = +d.v; pinta(true); },
   'ver-ses': d => rutina(d.id),
   hecho: d => { const s = sesiones(+d.id.split('-')[0]).find(x => x.id === d.id); if (s?.km) return formSalida({ sid: d.id, km: s.km, kg: s.kg, f: s.f > hoy() ? hoy() : s.f }); E.ses[d.id] = { ...E.ses[d.id], ok: 1, no: 0 }; cierra(); salva('Hecho. Uno menos.'); },

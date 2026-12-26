@@ -17,9 +17,9 @@ HTML, CSS y JavaScript sin compilación, en `app/`. Los contenidos se editan en 
 
 Publicar cambios: `firebase deploy`
 
-## Estado
+## Acceso
 
-Fase abierta: todavía no hay inicio de sesión y las reglas de `firestore.rules` permiten leer y escribir a cualquiera.
+Inicio, Ruta, Guía y Mochila son públicos; un visitante puede diseñar su propia ruta y se guarda en su dispositivo. Entrenamiento, comida, diario y fechas piden entrar con Google, y solo funcionan para las cuentas con ficha en `acceso/{correo}` de Firestore. Lo garantiza `firestore.rules`, no la interfaz.
 
 ## Fuentes
 

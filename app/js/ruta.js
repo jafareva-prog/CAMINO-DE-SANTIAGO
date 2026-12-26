@@ -15,19 +15,23 @@ function ruta(v) {
   }
   return _rutas[v] = { v, pueblos, ele, marcas, len: off, km: pueblos.at(-1).km };
 }
-const HASTA = ['San Bartolomé de Pinares', 'Ávila', 'Hernansancho', 'Arévalo', 'San Vicente del Palacio', 'Nava del Rey', 'Castronuño', 'Toro', 'Villaralbo', 'Zamora', 'Montamarta', 'Granja de Moreruela'];
-const DESDE = ['Benavente', 'Puente de la Vizana', 'La Bañeza', 'Astorga', 'Foncebadón', 'Ponferrada', 'Villafranca del Bierzo', 'Las Herrerías de Valcarce', 'O Biduedo', 'Sarria', 'Portomarín', 'Palas de Rei', 'Arzúa', 'O Pedrouzo', 'Santiago de Compostela'];
+const HASTA = ['El Herradón de Pinares', 'Ávila', 'Hernansancho', 'Arévalo', 'Medina del Campo', 'Siete Iglesias de Trabancos', 'Toro', 'Zamora', 'Montamarta', 'Granja de Moreruela'];
+const HASTA0 = ['San Bartolomé de Pinares', 'Ávila', 'Hernansancho', 'Arévalo', 'San Vicente del Palacio', 'Nava del Rey', 'Castronuño', 'Toro', 'Villaralbo', 'Zamora', 'Montamarta', 'Granja de Moreruela'];
+const MEDIO = ['Benavente', 'Puente de la Vizana', 'La Bañeza', 'Astorga', 'Foncebadón', 'Ponferrada', 'Villafranca del Bierzo', 'Las Herrerías de Valcarce', 'O Biduedo'];
 const PLANES = {
-  equi: { n: 'Mi propuesta', v: 'frC', txt: 'Pasa por Cadalso de los Vidrios y duerme casi siempre en hostal, hotel o casa rural. Solo Montamarta y Granja de Moreruela tienen nada más que albergue. La etapa de Zamora es de 7 km a propósito: llegas pronto y te queda el día entero para el románico.', p: ['Escalona', 'Cadalso de los Vidrios', 'Cebreros', ...HASTA, ...DESDE] },
-  sm: { n: 'Por San Martín', v: 'fr', txt: 'El Camino de Levante clásico, sin pasar por Cadalso. Son 6 km más y el segundo día tiene casi 23 km de monte sin servicios.', p: ['Escalona', 'San Martín de Valdeiglesias', 'Cebreros', ...HASTA, ...DESDE] },
+  equi: { n: 'Mi propuesta', np: 'Recomendada', v: 'frC', txt: '27 etapas y 25 km de media. Toro – Zamora va de un tirón: 37 km casi llanos junto al Duero. Si ese día no puedes más, hay hostal en Villaralbo, 7 km antes. Las etapas más cortas son las del principio, que son las de monte.', p: ['Escalona', 'Cadalso de los Vidrios', 'Cebreros', ...HASTA, ...MEDIO, 'Rente', 'Hospital de la Cruz', 'Melide', 'Salceda', 'Santiago de Compostela'] },
+  suave: { n: 'Más suave', v: 'frC', txt: 'La primera propuesta: 30 etapas y algo menos de 23 km de media. Sirve de plan B si llegas justo de forma o si una lesión te frena.', p: ['Escalona', 'Cadalso de los Vidrios', 'Cebreros', ...HASTA0, ...MEDIO, 'Sarria', 'Portomarín', 'Palas de Rei', 'Arzúa', 'O Pedrouzo', 'Santiago de Compostela'] },
   excel: { n: 'Tu Excel', v: 'fr', txt: 'Tu borrador tal cual. Más rápida, con tres etapas de 34 km o más en los diez primeros días.', p: ['Escalona', 'San Martín de Valdeiglesias', 'Cebreros', 'Ávila', 'Gotarrendura', 'Arévalo', 'Medina del Campo', 'Siete Iglesias de Trabancos', 'Toro', 'Zamora', 'Montamarta', 'Granja de Moreruela', 'Benavente', 'Alija del Infantado', 'La Bañeza', 'Astorga', 'Foncebadón', 'Ponferrada', 'Villafranca del Bierzo', 'O Cebreiro', 'Triacastela', 'Sarria', 'Portomarín', 'Palas de Rei', 'Arzúa', 'O Pedrouzo', 'Santiago de Compostela'] },
   sana: { n: 'Por Sanabria', v: 'saC', txt: 'Por Cadalso y, en Granja de Moreruela, a la izquierda: Puebla de Sanabria y Ourense. Mucha menos gente en Año Santo, más monte y más noches de albergue.', p: ['Escalona', 'Cadalso de los Vidrios', 'Cebreros', ...HASTA, 'Tábara', 'Santa Marta de Tera', 'Rionegro del Puente', 'Asturianos', 'Requejo de Sanabria', 'Lubián', 'A Gudiña', 'Campobecerros', 'Laza', 'Vilar de Barrio', 'Xunqueira de Ambía', 'Ourense', 'Cea', 'O Castro (Dozón)', 'Silleda', 'Puente Ulla', 'Santiago de Compostela'] }
 };
-const variante = () => E.plan.base === 'mio' ? E.plan.mio.v : PLANES[E.plan.base].v;
+const planDe = () => PLANES[E.plan.base] || PLANES.equi;
+const variante = () => E.plan.base === 'mio' ? E.plan.mio.v : planDe().v;
+/* Las fechas del viaje son privadas: fuera de la cuenta del dueño se ven días, no fechas. */
+const diaEt = e => dif(E.cfg.salida, e.f) + 1, fechaEt = (e, o) => YO ? o ? fl(e.f, o) : fc(e.f) : `Día ${diaEt(e)}`;
 function noches() {
   const r = ruta(variante());
   if (E.plan.base === 'mio') return r.pueblos.filter(p => E.plan.mio.p.includes(p.id));
-  return PLANES[E.plan.base].p.map(n => r.pueblos.find(p => p.n === n)).filter(Boolean);
+  return planDe().p.map(n => r.pueblos.find(p => p.n === n)).filter(Boolean);
 }
 function subida(r, a, b) { /* desnivel con histéresis de 5 m para no sumar ruido */
   let up = 0, dn = 0, ref = null;
