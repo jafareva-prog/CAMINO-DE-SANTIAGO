@@ -4,10 +4,10 @@ App web para preparar, planificar y contar un Camino de Santiago que sale de cas
 
 **Web:** https://camino-de-santiago-64149.web.app
 
-- **Entrenar:** plan semanal hasta la salida, con la Marcha del Mamut como meta intermedia, progreso y cumplimiento, y ajuste automático a viajes y días sueltos.
+- **Entrenar:** objetivos por semanas hasta la salida, con la Marcha del Mamut como meta intermedia, progreso y ajuste automático a los viajes.
 - **Comer:** menús, lista de la compra, antojos y peso.
 - **Ruta:** pueblos, albergues, mapa, desniveles, diseñador de etapas y dónde dormir.
-- **Guía:** historia, arquitectura y fe de cada parada.
+- **Guía:** lecturas y fichas de historia, arquitectura y fe, por etapas, por provincias y por temas, con mapa.
 - **Mochila:** qué comprar, cuándo, cuánto pesa y cuánto cuesta.
 - **Diario:** etapa del día, fotos, gastos y página para la familia.
 
