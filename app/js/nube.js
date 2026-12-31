@@ -36,14 +36,14 @@ const nube = (() => {
         if (s === 'gastos') e.gastos.push({ id: v.id, f: v.f, n: txt(v.n, 60), e: num(v.e, 0, 99999) });
         if (s === 'eqx') e.eqx.push({ id: v.id, n: txt(v.n, 90), g: num(v.g, 0, 9000), e: num(v.e, 0, 3000), m: /^\d{4}-(0[1-9]|1[0-2])$/.test(v.m) ? v.m : '2027-08' });
       } else if (s === 'veto') { if (plato(k)) e.veto.push(k); }
-      else if (s === 'cfg') { if (k === 'salida' ? fec(v) : k === 'modo' ? ['casa', 'gym'].includes(v) : ['trote', 'd5'].includes(k) ? typeof v === 'boolean' : k === 'edad' ? v === null || v > 10 && v < 100 : ['altura', 'meta'].includes(k) && v > 40 && v < 250) e.cfg[k] = v; }
-      else if (s === 'plan') { if (k === 'base' && (PLANES[v] || v === 'mio') || k === 'desc' && v && typeof v === 'object' || k === 'mio' && VAR[v?.v] && Array.isArray(v.p) || k === 'cama' && ['hostal', 'mixto', 'albergue'].includes(v)) e.plan[k] = v; else if (k === 'ideal') e.plan.ideal = num(v, 18, 32); else if (k === 'max') e.plan.max = num(v, 24, 40); else if (k === 'nota') e.plan.nota = txt(v, 4000); else if (k === 'fijos' && Array.isArray(v)) e.plan.fijos = v.filter(x => typeof x === 'string' && x.length < 12).slice(0, 60); }
+      else if (s === 'cfg') { if (k === 'salida' || k === 'fmeta' ? fec(v) : k === 'dpeso' ? [1, 2, 3, 4, 5, 6, 7].includes(v) : k === 'modo' ? ['casa', 'gym'].includes(v) : ['trote', 'd5'].includes(k) ? typeof v === 'boolean' : k === 'edad' ? v === null || v > 10 && v < 100 : ['altura', 'meta'].includes(k) && v > 40 && v < 250) e.cfg[k] = v; }
+      else if (s === 'plan') { if (k === 'base' && (PLANES[v] || v === 'mio') || k === 'desc' && v && typeof v === 'object' || (k === 'mio' || k === 'prev') && VAR[v?.v] && Array.isArray(v.p) || k === 'ver' && v === 2 || k === 'cama' && ['hostal', 'mixto', 'albergue'].includes(v)) e.plan[k] = v; else if (k === 'ideal') e.plan.ideal = num(v, 18, 32); else if (k === 'max') e.plan.max = num(v, 24, 40); else if (k === 'nota') e.plan.nota = txt(v, 4000); else if (k === 'fijos' && Array.isArray(v)) e.plan.fijos = v.filter(x => typeof x === 'string' && x.length < 12).slice(0, 60); }
       else if (s === 'menu' || s === 'libre') { if (typeof v === 'string') e[s][k] = v; }
       else if (s === 'eq' || s === 'vis') e[s][k] = v ? 1 : 0;
       else if (s === 'res') { if (v && typeof v === 'object') e.res[k] = { n: txt(v.n, 80), e: num(v.e, 0, 500), ok: v.ok ? 1 : 0 }; }
       else if (typeof v === 'object' && !Array.isArray(v)) e[s][k] = v;
     }
-    if (e.plan.base === 'mio' && !e.plan.mio) e.plan.base = 'equi';
+    migra(e); if (e.plan.base === 'mio' && !e.plan.mio) e.plan.base = 'equi';
     for (const k in e.plan.desc) e.plan.desc[k] = num(e.plan.desc[k], 0, 9);
     for (const s of ['walks', 'diario', 'gastos']) e[s].sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : a.id < b.id ? -1 : 1);
     return e;
@@ -65,7 +65,7 @@ const nube = (() => {
   function llega(s) {
     if (!YO && s.metadata.fromCache || !s.exists && s.metadata.fromCache) return;
     soyYo();
-    const R = deDoc(s.data()), mio = plano(E), loc = sombra ? cambios(mio, sombra) : {}, base = plano(SEMILLA), firme = !s.metadata.hasPendingWrites && !s.metadata.fromCache;
+    const R = deDoc(s.data()), mio = plano(E), loc = sombra ? cambios(mio, sombra) : {}, base = plano(migra(structuredClone(SEMILLA))), firme = !s.metadata.hasPendingWrites && !s.metadata.fromCache;
     /* Primer contacto de este dispositivo: solo cuenta como mío lo que difiere de una app vacía. */
     if (!sombra) for (const k in mio) if (mio[k] !== base[k]) loc[k] = mio[k];
     const N = { ...R }; for (const k in loc) if (loc[k] === null) delete N[k]; else N[k] = loc[k];
