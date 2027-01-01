@@ -28,7 +28,9 @@ function provincias() {
 /* Foto de cabecera de cada lectura (sale de las fichas) y hilos en los que entra. */
 const LFOTO = { teresa: 'torrijos', lazaro: 'escalona', luna: 'escalona', granito: 'almorox', vidrio: 'cadalso', guisando: 'guisando', muralla: 'muralla', santateresa: 'gotarrendura', farsa: 'muralla', tomas: 'tomas', morana: 'arevalo', isabel: 'arevalo', ferias: 'antolin', mota: 'mota', verdejo: 'nava', batalla: 'castronuno', majestad: 'toro', cerco: 'zamora', zamora: 'zamora', romanico: 'magdalena', plata: 'montamarta', moreruela: 'moreruela', moore: 'caracol', asturica: 'astorga', gaudi: 'gaudi', maragatos: 'castrillo', cruz: 'ferro', temple: 'ponferrada', medulas: 'medulas', perdon: 'villafranca', cebreiro: 'cebreiro', samos: 'samos', portomarin: 'portomarin', donas: 'vilar', ultimas: 'furelos', lavarse: 'gozo', sepulcro: 'catedral', mateo: 'gloria', llegar: 'catedral', sanabria: 'tera' };
 const LHILO = { isabel: ['teresa', 'guisando', 'farsa', 'tomas', 'isabel', 'mota', 'batalla'], luna: ['luna', 'vidrio'], cimb: ['majestad', 'zamora'], mudejar: ['morana', 'isabel', 'mota'], ordenes: ['temple', 'portomarin', 'donas'], cister: ['moreruela', 'isabel'], jacobeo: ['plata', 'cruz', 'perdon', 'cebreiro', 'samos', 'lavarse', 'sepulcro', 'llegar', 'guiavieja'] };
-const lid = x => x.id.slice(2), leida = x => !!E.vis[x.id];
+const lid = x => x.id.slice(2), enCamino = () => YO && hoy() >= E.cfg.salida;
+/* Dos lecturas: la de casa (l-…) y el repaso en el Camino (r-l-…). Al salir, la cuenta empieza de cero sin perder la primera. */
+const kL = id => enCamino() ? 'r-' + id : id, leida = x => !!E.vis[kL(x.id)];
 /* Pueblo principal de una lectura: el primero de su lista que esté en tu ruta. */
 const lugarL = x => { const r = ruta(variante()).pueblos; for (const n of x.p) { const p = r.find(y => y.n === n); if (p) return p; } return null; };
 const ordenL = () => LECTURAS.map(x => [x, lugarL(x)]).filter(y => y[1]).sort((a, b) => a[1].i - b[1].i);
@@ -87,7 +89,8 @@ function gTemas() {
 V.guia = () => {
   const es = etapas(), O = ordenL().map(y => y[0]), n = O.filter(leida).length, px = proxLectura();
   return cabecera('Guía del Camino', 'Historia, arquitectura, fe y paisaje de cada sitio por el que vas a pasar. Para leer con calma, por las tardes.') + `<div class="ancho sec">
-  <section class="pz prox"><div><h2>${px ? px.t : 'Lo has leído todo'}</h2><p class="dim">${px ? `Tu próxima lectura · ${h(px.lugar)} · ${px.min} min` : 'Ahora toca verlo.'}</p></div>${px ? `<button class="btn o" data-act="leer" data-id="${px.id}">Leer ahora</button>` : ''}<div class="av"><div class="pro"><i style="width:${n / O.length * 100}%"></i></div><span class="dim">${n} de ${O.length} lecturas</span></div></section>
+  <section class="pz prox"><div><h2>${px ? px.t : 'Lo has leído todo'}</h2><p class="dim">${px ? `Tu próxima lectura · ${h(px.lugar)} · ${px.min} min` : 'Ahora toca verlo.'}</p></div>${px ? `<button class="btn o" data-act="leer" data-id="${px.id}">Leer ahora</button>` : ''}<div class="av"><div class="pro"><i style="width:${n / O.length * 100}%"></i></div><span class="dim">${n} de ${O.length} lecturas${enCamino() ? ' en el Camino' : ''}</span></div></section>
+  ${enCamino() ? `<div class="fila" style="margin-top:14px">${[[-1, 'La etapa de ayer'], [0, 'La de hoy'], [1, 'La de mañana']].map(([k, t]) => [es.find(e => e.f === mas(hoy(), k)), t]).filter(x => x[0]).map(([e, t]) => `<button class="btn s" data-act="guia-et" data-v="${e.i}">${t}</button>`).join('')}</div>` : `<p class="dim" style="margin-top:10px">Una lectura se marca sola al llegar al final. Puedes volver a leerla cuando quieras, y al empezar el Camino la cuenta vuelve a cero para repasar cada etapa la víspera o al llegar.</p>`}
   <div class="cab" style="margin-top:20px">${seg('gv', [['etapas', 'Por etapas'], ['prov', 'Por provincias'], ['temas', 'Por temas']], UI.gv)}${window.caches ? '<button class="btn s m" data-act="guia-baja">Guardar las fotos sin cobertura</button>' : ''}</div>
   ${UI.gv === 'prov' ? gProv(es) : UI.gv === 'temas' ? gTemas() : gEtapas(es)}
   <p class="dim" style="margin-top:28px">Textos propios. Las fechas y los datos principales están contrastados con los artículos que se enlazan en cada uno, y las leyendas se cuentan como leyendas. Los horarios cambian: confirma la víspera, sobre todo en iglesias de pueblo.</p></div>`;
@@ -122,7 +125,17 @@ const wiki = w => `<a href="https://es.wikipedia.org/wiki/${encodeURIComponent(w
 const cuerpoL = x => `${x.tx.map(p => `<p>${p}</p>`).join('')}${x.mas ? `<h3 class="mas">${h(x.mas.t)}</h3>${x.mas.tx.map(p => `<p>${p}</p>`).join('')}` : ''}<p class="avi az"><b>Cuando estés allí</b>${x.mira}</p>`;
 function abreLectura(x) {
   const O = ordenL().map(y => y[0]), sg = O[O.indexOf(x) + 1] || null, lg = x.p.filter(n => ruta(variante()).pueblos.some(p => p.n === n));
-  dialogo(h(x.t), `<article class="lectura">${foto1(LFOTO[lid(x)])}<p class="dim">${LECT_TEMAS[x.tema]} · ${(lg.length ? lg : x.p).slice(0, 4).map(n => h(corto(n))).join(', ')}${(lg.length || x.p.length) > 4 ? ' y más' : ''} · ${x.min} min</p>${cuerpoL(x)}<p class="dim">Para seguir: ${x.w.map(wiki).join(', ')}.</p><div class="fila"><button class="btn ${leida(x) ? 's' : ''}" data-act="leida" data-id="${x.id}">${leida(x) ? '✓ Leída' : 'Marcar como leída'}</button>${sg ? `<button class="btn s" data-act="leer" data-id="${sg.id}" data-de="${x.id}">Siguiente: ${h(sg.t)}</button>` : ''}</div></article>`);
+  dialogo(h(x.t), `<article class="lectura">${foto1(LFOTO[lid(x)])}<p class="dim">${LECT_TEMAS[x.tema]} · ${(lg.length ? lg : x.p).slice(0, 4).map(n => h(corto(n))).join(', ')}${(lg.length || x.p.length) > 4 ? ' y más' : ''} · ${x.min} min</p>${cuerpoL(x)}<p class="dim">Para seguir: ${x.w.map(wiki).join(', ')}.</p>${enCamino() && E.vis[x.id] ? '<p class="dim">Ya la leíste antes de salir.</p>' : ''}<div class="fila"><button class="btn ${leida(x) ? 's' : ''}" data-act="leida" data-id="${x.id}">${leida(x) ? '✓ Leída' : 'Marcar como leída'}</button>${sg ? `<button class="btn s" data-act="leer" data-id="${sg.id}" data-de="${x.id}">Siguiente: ${h(sg.t)}</button>` : ''}</div></article>`);
+  vigila([x.id], x.min);
+}
+/* Se da por leída al llegar al final, si ha pasado al menos una cuarta parte del tiempo previsto. Bajar deprisa no cuenta. */
+function vigila(ids, min) {
+  const d = $('#dlg'), t0 = Date.now(), nodo = d.querySelector('.lectura'), falta = ids.filter(i => !E.vis[kL(i)]); clearTimeout(vigila.t); if (!falta.length) return d.onscroll = null;
+  const mira = () => {
+    if (!d.open || !nodo.isConnected) return d.onscroll = null; if (d.scrollTop + d.clientHeight < d.scrollHeight - 160) return;
+    const q = min * 15e3 - (Date.now() - t0); clearTimeout(vigila.t); if (q > 0) return vigila.t = setTimeout(mira, q + 50);
+    d.onscroll = null; falta.forEach(i => E.vis[kL(i)] = 1); salva(ids.length > 1 ? 'Etapa leída' : 'Lectura terminada: marcada como leída'); const b = nodo.querySelector('[data-act=leida],[data-act=leidas]'); if (b) { b.textContent = '✓ Leída'; b.classList.add('s'); }
+  }; d.onscroll = mira;
 }
 function cuerpoF(g, es) {
   const e = guiaEtapaDe(g.p, es);
@@ -135,15 +148,15 @@ function abreFicha(g) {
 function abreEtapa(i) {
   const es = etapas(), e = es[i - 1], ps = deEtapa(e), ls = [];
   const cu = ps.map(p => { const L = LECTURAS.filter(x => esDe(x, p)), G = GUIA.filter(g => g.p === p.n); ls.push(...L); return L.length + G.length ? `<section><h2 class="lug"><span class="num">km ${nf(p.km - e.a.km)}</span>${h(p.n)}</h2>${L.map(x => `<h3>${h(x.t)}</h3>${foto1(LFOTO[lid(x)])}${cuerpoL(x)}`).join('')}${G.map(g => `<h3>${h(g.t)}</h3>${L.some(x => LFOTO[lid(x)] === g.f) ? '' : foto1(g.f)}${cuerpoF(g, es)}`).join('')}</section>` : ''; }).join('');
-  dialogo(`Etapa ${i}: ${h(corto(e.a.n))} – ${h(corto(e.b.n))}`, `<article class="lectura larga">${cu}<div class="fila">${ls.length ? `<button class="btn" data-act="leidas" data-v="${ls.map(x => x.id).join()}">Marcar todo como leído</button>` : ''}<button class="btn s" data-act="cerrar">Cerrar</button></div></article>`);
+  dialogo(`Etapa ${i}: ${h(corto(e.a.n))} – ${h(corto(e.b.n))}`, `<article class="lectura larga">${cu}<div class="fila">${ls.length ? `<button class="btn" data-act="leidas" data-v="${ls.map(x => x.id).join()}">Marcar todo como leído</button>` : ''}<button class="btn s" data-act="cerrar">Cerrar</button></div></article>`); if (ls.length) vigila(ls.map(x => x.id), ls.reduce((a, x) => a + x.min, 0));
 }
 const alGuia = () => { cierra(); if (location.hash === '#guia') pinta(true); else location.hash = 'guia'; const va = () => { const t = $('#gtop'); if (t && scrollY > t.offsetTop) t.scrollIntoView({ block: 'start' }); }; setTimeout(va, 60); };
 window.ACC_GUIA = {
   gui: d => { UI.gui = d.v; pinta(true); }, gv: d => { UI.gv = d.v; pinta(true); }, gprov: d => { UI.gprov = d.v; alGuia(); }, gmap: d => { UI.gmap = d.v; pinta(true); },
   'guia-et': d => { UI.gv = 'etapas'; UI.get = Math.max(1, Math.min(etapas().length, +d.v)); if (actual !== 'guia') UI.gmap = 'et'; alGuia(); },
-  leer: d => { if (d.de && !E.vis[d.de]) { E.vis[d.de] = 1; salva(); } abreLectura(LECTURAS.find(x => x.id === d.id)); },
-  leida: d => { E.vis[d.id] ? delete E.vis[d.id] : E.vis[d.id] = 1; salva(); const s = $('#dlg').scrollTop; abreLectura(LECTURAS.find(x => x.id === d.id)); $('#dlg').scrollTop = s; },
-  'leer-et': d => abreEtapa(+d.v), leidas: d => { d.v.split(',').forEach(i => E.vis[i] = 1); cierra(); salva('Etapa leída'); },
+  leer: d => { if (d.de && !E.vis[kL(d.de)]) { E.vis[kL(d.de)] = 1; salva(); } abreLectura(LECTURAS.find(x => x.id === d.id)); },
+  leida: d => { const k = kL(d.id); E.vis[k] ? delete E.vis[k] : E.vis[k] = 1; salva(); const s = $('#dlg').scrollTop; abreLectura(LECTURAS.find(x => x.id === d.id)); $('#dlg').scrollTop = s; },
+  'leer-et': d => abreEtapa(+d.v), leidas: d => { d.v.split(',').forEach(i => E.vis[kL(i)] = 1); cierra(); salva('Etapa leída'); },
   'guia-baja': async () => { aviso('Guardando las fotos…'); try { const c = await caches.open('camino-fotos'); await c.addAll(Object.keys(GUIA_FOTOS).map(k => `img/guia/${k}.jpg`)); aviso('Listo: la guía completa funciona sin cobertura'); } catch { aviso('No se han podido guardar todas. Prueba con wifi.'); } },
   'guia-visto': d => { E.vis[d.id] ? delete E.vis[d.id] : E.vis[d.id] = 1; salva(E.vis[d.id] ? 'Apuntado como visto' : 'Quitado'); const s = $('#dlg').scrollTop; abreFicha(GUIA.find(x => x.id === d.id)); $('#dlg').scrollTop = s; },
   'guia-ve': d => abreFicha(GUIA.find(x => x.id === d.id)),

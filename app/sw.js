@@ -1,5 +1,5 @@
 /* Guarda la app para que funcione sin cobertura. Sube el número al publicar cambios. */
-const V = 'camino-v7';
+const V = 'camino-v8';
 const FOTOS = 'camino-fotos'; /* las de la guía: no cambian, así que se conservan entre versiones */
 const F = ['./', 'index.html', 'css/app.css', 'vendor/leaflet.css', 'vendor/leaflet.js', 'data/ruta.js', 'data/plan.js', 'data/semanas.js', 'data/lecturas.js', 'data/comida.js', 'data/equipo.js', 'js/base.js', 'js/ruta.js', 'js/disena.js', 'js/semana.js', 'js/progreso.js', 'js/comer.js', 'js/guia.js', 'data/guia.js', 'js/nube.js', 'js/nube-config.js', 'vendor/firebase-app.js', 'vendor/firebase-auth.js', 'vendor/firebase-firestore.js', 'js/vistas.js', 'js/app.js', 'img/icono.svg', 'img/concha.svg', 'img/meseta.jpg', 'img/meseta-m.jpg', 'fonts/marcellus.woff2', 'fonts/sourcesans.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F)).then(() => self.skipWaiting())));

@@ -3,7 +3,7 @@
 const MENU = [['hoy', 'Hoy', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['entrenar', 'Entrenar', 'M3 12h3M18 12h3M6 7v10M18 7v10M9 5v14M15 5v14M9 12h6'], ['comer', 'Comer', 'M7 3v7a2 2 0 0 1-4 0V3M5 12v9M17 3c-3 2-3 8 0 10v8M17 3v18'], ['ruta', 'Ruta', 'M6 20c8 0 2-8 8-8 5 0 5-6 0-6H9M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'], ['guia', 'Guía', 'M4 21h16M6 21V10M18 21V10M10 21v-7a2 2 0 0 1 4 0v7M3 10h18L12 3z'], ['mochila', 'Mochila', 'M6 21V10a6 6 0 0 1 12 0v11zM9 5V3h6v2M9 14h6v4H9z'], ['camino', 'Diario', 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6']];
 let actual = '';
 function pinta(mantener) {
-  document.body.toggleAttribute('data-yo', YO);
+  document.body.toggleAttribute('data-yo', YO); LOGROS = YO ? logros() : null;
   const pide = location.hash.slice(1), k = V[pide] && pide !== 'inicio' ? pide : 'hoy', y = scrollY, cambia = k !== actual; actual = k;
   $('#nav').innerHTML = MENU.filter(m => YO || !PRIV[m[0]]).map(([i, n, d]) => `<a href="#${i}" ${i === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${i === 'hoy' && !YO ? 'Inicio' : n}</a>`).join('');
   vista0 = null; if (mapa) { if (mantener && !cambia && k === 'ruta' && UI.rut !== 'etapas' && !UI.enfoca) vista0 = [mapa.getCenter(), mapa.getZoom()]; mapa.stop(); mapa.remove(); mapa = null; }
@@ -13,7 +13,9 @@ function pinta(mantener) {
   $$('[data-foto]').forEach(async i => { const u = await fotos.da(i.dataset.foto).catch(() => null); if (u) i.src = u; });
   scrollTo(0, cambia && !mantener ? 0 : y);
 }
-const salva = msg => { if (guarda() && msg) aviso(msg); pinta(true); };
+/* Al guardar se recalcula todo. Si aparece un hito o un sello nuevo, se celebra. */
+let LOGROS = null;
+const salva = msg => { if (guarda() && msg) aviso(msg); const a = LOGROS; pinta(true); if (a && YO && LOGROS) { const n = [...LOGROS].filter(([k]) => !a.has(k)); if (n.length && !$('#dlg').open) felicita(n); } };
 addEventListener('hashchange', () => { cierra(); sinTip(); pinta(); });
 let _w = innerWidth; addEventListener('resize', () => { if ((innerWidth < 700) !== (_w < 700) || (innerWidth <= 820) !== (_w <= 820)) pinta(true); _w = innerWidth; });
 
@@ -31,6 +33,7 @@ function ajustes() {
   <hr style="border:0;border-top:1px solid var(--linea);width:100%"><h3>Copia de seguridad</h3><p>Todo se guarda solo, en la nube y en este dispositivo. El punto de color de arriba lo indica: verde, guardado; amarillo, pendiente de conexión; rojo, algo falla. Aun así, descarga una copia de vez en cuando.</p><p>Tu posición GPS no se sube: se queda en el móvil.</p><div class="fila"><button class="btn s" data-act="exporta">Descargar copia</button><label class="btn s">Recuperar copia<input type="file" accept="application/json,.json" data-ch="importa" hidden></label></div><hr style="border:0;border-top:1px solid var(--linea);width:100%"><h3>Tu cuenta</h3><p>Has entrado${nube.correo ? ` como <b>${h(nube.correo)}</b>` : ''}. Solo esta cuenta ve el entrenamiento, la comida, el diario y las fechas.</p><div class="fila"><button class="btn s x" data-act="salir">Cerrar sesión en este dispositivo</button></div>`);
 }
 
+const ubica = () => new Promise((ok, no) => { if (!navigator.geolocation) return no('Este navegador no permite localizarte.'); $('#donde').textContent = 'Buscando señal…'; navigator.geolocation.getCurrentPosition(p => { E.pos = { la: p.coords.latitude, lo: p.coords.longitude, t: Date.now() }; guarda(); ok(); }, e => no(e.code === 1 ? 'No has dado permiso para usar la ubicación. Actívalo en el navegador y prueba otra vez.' : 'No hay señal GPS. Sal a cielo abierto y prueba otra vez.'), { enableHighAccuracy: true, timeout: 20000 }); });
 const ACC = {
   ...ACC_RUTA, ...ACC_PRO, ...ACC_COMER, ...ACC_GUIA,
   etapa: d => { UI.et = UI.et === +d.v ? null : +d.v; pinta(true); },
@@ -53,7 +56,13 @@ const ACC = {
   gpx: () => { const v = variante(), r = ruta(v), n = noches(); descarga(`torrijos-santiago-${v}.gpx`, `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Mi Camino" xmlns="http://www.topografix.com/GPX/1/1">\n${r.pueblos.map(p => `<wpt lat="${p.c[0]}" lon="${p.c[1]}"><name>${h(p.n)}${n.includes(p) ? ' (noche)' : ''}</name></wpt>`).join('\n')}\n${VAR[v].map(k => `<trk><name>${TRAMO[k].n}</name><trkseg>${RUTA[k].line.map(c => `<trkpt lat="${c[0]}" lon="${c[1]}"/>`).join('')}</trkseg></trk>`).join('\n')}\n</gpx>`, 'application/gpx+xml'); },
   'eq-nuevo': () => dialogo('Añadir a la lista', `<form class="form" data-form="eq"><div class="todo">${campo('Qué es', 'n', 'text', '', 'required maxlength="90"')}</div>${campo('Peso (g)', 'g', 'number', 0, 'min="0" max="9000"')}${campo('Precio (€)', 'e', 'number', 0, 'min="0" max="3000"')}${campo('Mes', 'm', 'month', hoy().slice(0, 7), 'required pattern="[0-9]{4}-[0-9]{2}"')}<div class="todo"><button class="btn">Añadir</button></div></form>`),
   'eq-borra': d => { E.eqx = E.eqx.filter(x => x.id !== d.id); salva('Borrado'); }, eqf: d => { UI.eqf = d.v; pinta(true); },
-  gps: () => { const o = $('#donde'); if (!navigator.geolocation) { o.textContent = 'Este navegador no permite localizarte.'; return; } o.textContent = 'Buscando señal…'; navigator.geolocation.getCurrentPosition(p => { E.pos = { la: p.coords.latitude, lo: p.coords.longitude, t: Date.now() }; guarda(); o.innerHTML = posTxt(); }, e => { o.textContent = e.code === 1 ? 'No has dado permiso para usar la ubicación. Actívalo en el navegador y prueba otra vez.' : 'No hay señal GPS. Sal a cielo abierto y prueba otra vez.'; }, { enableHighAccuracy: true, timeout: 20000 }); },
+  gps: () => ubica().then(() => { $('#donde').innerHTML = posTxt(); }, t => { $('#donde').textContent = t; }),
+  'gps-envia': async () => {
+    const o = $('#donde'); try { await ubica(); } catch (t) { o.textContent = t; return; } o.innerHTML = posTxt();
+    const c = cercaDe(E.pos.la, E.pos.lo), r = ruta(variante()), t = `${c.fuera > 15 ? 'Estoy aquí' : `Estoy cerca de ${corto(c.pueblo.n)}. Llevo ${nf(c.pueblo.km, 0)} km y me faltan ${nf(r.km - c.pueblo.km, 0)} para Santiago`}: https://maps.google.com/?q=${E.pos.la.toFixed(5)},${E.pos.lo.toFixed(5)}`;
+    dialogo('Enviar dónde estoy', `<p>${h(t)}</p><div class="fila"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Por WhatsApp</a><button class="btn s" data-act="copia-tx" data-t="${h(t)}">Copiar el texto</button></div>`);
+  },
+  'copia-tx': async d => { try { await navigator.clipboard.writeText(d.t); aviso('Copiado'); } catch { aviso('No se ha podido copiar.'); } },
   diario: d => formDiario(d.id),
   'diario-borra': async d => { if (!confirm('¿Borrar esta entrada y sus fotos?')) return; const x = E.diario.find(y => y.id === d.id); for (const i of x?.fotos || []) await fotos.quita(i).catch(() => { }); E.diario = E.diario.filter(y => y.id !== d.id); cierra(); salva('Borrada'); },
   comparte: async d => { const x = E.diario.find(y => y.id === d.id), t = `${x.t || fl(x.f)}${x.lugar ? ' (' + x.lugar + ')' : ''}\n\n${x.x}`; try { if (navigator.share) await navigator.share({ title: x.t, text: t }); else { await navigator.clipboard.writeText(t); aviso('Texto copiado'); } } catch (e) { if (e.name !== 'AbortError') aviso('No se ha podido compartir.'); } },
@@ -75,6 +84,7 @@ document.addEventListener('change', async e => {
   const i = e.target, k = i.dataset.ch; if (i.name === 't' && i.form?.dataset.form === 'andar') return ajustaBici(i.form); if (!k) return; if (k === 'guia-et') return ACC_GUIA['guia-et']({ v: i.value });
   if (k === 'hab') { (E.hab[i.dataset.f] ||= {})[i.dataset.k] = i.checked ? 1 : 0; salva(); }
   if (k === 'compra') { (E.compra[i.dataset.f] ||= {})[i.dataset.k] = i.checked ? 1 : 0; salva(); }
+  if (k === 'cocina') { (E.ses['cocina-' + i.dataset.f] ||= {})[i.dataset.k] = i.checked ? 1 : 0; salva(); }
   if (k === 'compra-eq') { const c = i.dataset.k; if (c === 'm:d5') E.cfg.d5 = i.checked; else E.eq[c.replace('m:', 'm_')] = i.checked ? 1 : 0; salva(i.checked ? 'Anotado: lo tienes.' : ''); }
   if (k === 'descanso') { E.plan.desc[i.dataset.k] = i.checked ? 1 : 0; salva(i.checked ? 'Un día más, para descansar' : 'Sin descanso'); }
   if (k === 'eq') { E.eq[i.dataset.k] = i.checked ? 1 : 0; salva(); }
